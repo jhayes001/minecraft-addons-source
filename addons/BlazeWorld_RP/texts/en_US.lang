@@ -1,0 +1,6 @@
+entity.blaze:blaze.name=Blaze
+entity.blaze:ruby.name=Ruby
+item.spawn_egg.entity.blaze:blaze.name=Blaze
+item.spawn_egg.entity.blaze:ruby.name=Ruby
+tile.blaze:lucky_block.name=Lucky Block
+tile.blaze:fire_gate.name=Fire Gate

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:plush_teddy",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_plush_teddy"
+      },
+      "geometry": {
+        "default": "geometry.toy_plush_teddy"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

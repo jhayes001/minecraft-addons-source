@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:plush_dino",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_plush_dino"
+      },
+      "geometry": {
+        "default": "geometry.toy_plush_dino"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:block": {
+    "description": {
+      "identifier": "toy:trampoline",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "Trampoline",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "toy_trampoline_side",
+          "render_method": "alpha_test"
+        },
+        "up": {
+          "texture": "toy_trampoline_top",
+          "render_method": "alpha_test"
+        },
+        "down": {
+          "texture": "toy_trampoline_top",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#3e7bff"
+    }
+  }
+}

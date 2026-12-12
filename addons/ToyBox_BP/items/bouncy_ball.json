@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:bouncy_ball",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_bouncy_ball"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Bouncy Ball"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

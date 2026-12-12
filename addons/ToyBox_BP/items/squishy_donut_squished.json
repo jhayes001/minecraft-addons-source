@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:squishy_donut_squished",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_squishy_donut_squished"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Squishy Donut"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

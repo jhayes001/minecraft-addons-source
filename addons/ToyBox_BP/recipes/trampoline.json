@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "toy:trampoline"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SSS",
+      "I I"
+    ],
+    "key": {
+      "S": "minecraft:slime_ball",
+      "I": "minecraft:iron_ingot"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:slime_ball"
+      }
+    ],
+    "result": {
+      "item": "toy:trampoline",
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:hoop",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_hoop"
+      },
+      "geometry": {
+        "default": "geometry.toy_hoop"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "play": "animation.toy.hoop"
+      },
+      "scripts": {
+        "animate": [
+          "play"
+        ]
+      }
+    }
+  }
+}

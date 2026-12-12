@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Toy Box",
+    "description": "Squishies, pop-its, fidget spinners, hula hoops, jump ropes, yo-yos, kites, balloons, bouncy balls, a foam blaster, an RC car, a skateboard, plushies and trampolines. Tap the Toy Box to pick any toy!",
+    "uuid": "6b32f920-4af9-5a77-aa72-d2d72a430f48",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "1d995037-0dfc-51a3-8646-63e46c9f4d67",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "610f39b2-85b4-5669-bcab-7be886143a9c",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "2a0530ea-2120-5e9b-9120-9d9f178a9b2a",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.19.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "1.3.0"
+    }
+  ]
+}

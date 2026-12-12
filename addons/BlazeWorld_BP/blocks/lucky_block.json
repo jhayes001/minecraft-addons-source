@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:block": {
+    "description": {
+      "identifier": "blaze:lucky_block",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "Lucky Block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "blaze_lucky_block",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_emission": 6,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:loot": "loot_tables/blocks/empty.json",
+      "minecraft:map_color": "#ffcd28"
+    }
+  }
+}

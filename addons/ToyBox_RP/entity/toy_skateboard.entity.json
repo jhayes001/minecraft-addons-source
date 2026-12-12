@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:skateboard",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_skateboard"
+      },
+      "geometry": {
+        "default": "geometry.toy_skateboard"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

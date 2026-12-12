@@ -1,0 +1,120 @@
+{
+  "resource_pack_name": "toy_box",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "toy_squishy_cat": {
+      "textures": "textures/items/toy_squishy_cat"
+    },
+    "toy_squishy_strawberry": {
+      "textures": "textures/items/toy_squishy_strawberry"
+    },
+    "toy_squishy_donut": {
+      "textures": "textures/items/toy_squishy_donut"
+    },
+    "toy_squishy_frog": {
+      "textures": "textures/items/toy_squishy_frog"
+    },
+    "toy_pop_it": {
+      "textures": "textures/items/toy_pop_it"
+    },
+    "toy_fidget_spinner": {
+      "textures": "textures/items/toy_fidget_spinner"
+    },
+    "toy_slime_putty": {
+      "textures": "textures/items/toy_slime_putty"
+    },
+    "toy_cube_puzzle": {
+      "textures": "textures/items/toy_cube_puzzle"
+    },
+    "toy_bubble_wand": {
+      "textures": "textures/items/toy_bubble_wand"
+    },
+    "toy_confetti_popper": {
+      "textures": "textures/items/toy_confetti_popper"
+    },
+    "toy_hula_hoop": {
+      "textures": "textures/items/toy_hula_hoop"
+    },
+    "toy_jump_rope": {
+      "textures": "textures/items/toy_jump_rope"
+    },
+    "toy_yoyo": {
+      "textures": "textures/items/toy_yoyo"
+    },
+    "toy_kite": {
+      "textures": "textures/items/toy_kite"
+    },
+    "toy_balloon": {
+      "textures": "textures/items/toy_balloon"
+    },
+    "toy_bouncy_ball": {
+      "textures": "textures/items/toy_bouncy_ball"
+    },
+    "toy_foam_blaster": {
+      "textures": "textures/items/toy_foam_blaster"
+    },
+    "toy_rc_remote": {
+      "textures": "textures/items/toy_rc_remote"
+    },
+    "toy_skateboard": {
+      "textures": "textures/items/toy_skateboard"
+    },
+    "toy_plush_teddy": {
+      "textures": "textures/items/toy_plush_teddy"
+    },
+    "toy_plush_bunny": {
+      "textures": "textures/items/toy_plush_bunny"
+    },
+    "toy_plush_puppy": {
+      "textures": "textures/items/toy_plush_puppy"
+    },
+    "toy_plush_unicorn": {
+      "textures": "textures/items/toy_plush_unicorn"
+    },
+    "toy_plush_dino": {
+      "textures": "textures/items/toy_plush_dino"
+    },
+    "toy_toy_box": {
+      "textures": "textures/items/toy_toy_box"
+    },
+    "toy_squishy_cat_squished": {
+      "textures": "textures/items/toy_squishy_cat_squished"
+    },
+    "toy_squishy_strawberry_squished": {
+      "textures": "textures/items/toy_squishy_strawberry_squished"
+    },
+    "toy_squishy_donut_squished": {
+      "textures": "textures/items/toy_squishy_donut_squished"
+    },
+    "toy_squishy_frog_squished": {
+      "textures": "textures/items/toy_squishy_frog_squished"
+    },
+    "toy_pop_it_1": {
+      "textures": "textures/items/toy_pop_it_1"
+    },
+    "toy_pop_it_2": {
+      "textures": "textures/items/toy_pop_it_2"
+    },
+    "toy_pop_it_3": {
+      "textures": "textures/items/toy_pop_it_3"
+    },
+    "toy_pop_it_4": {
+      "textures": "textures/items/toy_pop_it_4"
+    },
+    "toy_fidget_spinner_spin": {
+      "textures": "textures/items/toy_fidget_spinner_spin"
+    },
+    "toy_slime_putty_stretched": {
+      "textures": "textures/items/toy_slime_putty_stretched"
+    },
+    "toy_cube_puzzle_1": {
+      "textures": "textures/items/toy_cube_puzzle_1"
+    },
+    "toy_cube_puzzle_2": {
+      "textures": "textures/items/toy_cube_puzzle_2"
+    },
+    "toy_cube_puzzle_solved": {
+      "textures": "textures/items/toy_cube_puzzle_solved"
+    }
+  }
+}

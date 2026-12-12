@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:plush_unicorn",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_plush_unicorn"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Unicorn Plush"
+      },
+      "minecraft:max_stack_size": 4
+    }
+  }
+}

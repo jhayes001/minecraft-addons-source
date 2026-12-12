@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:squishy_frog",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_squishy_frog"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Squishy Frog"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

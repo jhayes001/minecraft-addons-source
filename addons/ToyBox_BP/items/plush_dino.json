@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:plush_dino",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_plush_dino"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Dino Plush"
+      },
+      "minecraft:max_stack_size": 4
+    }
+  }
+}

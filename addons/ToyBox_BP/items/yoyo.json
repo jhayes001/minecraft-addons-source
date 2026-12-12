@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:yoyo",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_yoyo"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Yo-Yo"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

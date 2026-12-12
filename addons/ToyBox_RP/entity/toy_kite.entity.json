@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:kite",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_kite"
+      },
+      "geometry": {
+        "default": "geometry.toy_kite"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "play": "animation.toy.kite"
+      },
+      "scripts": {
+        "animate": [
+          "play"
+        ]
+      }
+    }
+  }
+}

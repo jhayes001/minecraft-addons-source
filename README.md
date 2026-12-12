@@ -21,6 +21,8 @@ pack in a world and its resource pack turns on with it.
 | **Star Shield** | 1.5.4 | Make friends with a pop group who secretly fight Grumbles, put on concerts that shield your home, and play Episodes 1 and 2: story adventures with clues, puzzles and bosses. [Details](#star-shield) |
 | **Coaster Wand** | 1.0.0 | Builds a random roller coaster with a lift hill, drops, hills and sometimes a tunnel dive. Sit in a cart and off you go. [Details](#coaster-wand) |
 | **Dino Park** | 1.0.0 | Hatch 8 kinds of dinosaur from eggs, raise them, and ride the big ones (even fly on a pterodactyl). Now and then a T. rex stomps through. [Details](#dino-park) |
+| **Blaze World** | 1.0.0 | Blaze and Ruby, lucky blocks, puzzle gates and the troll trap for Blaze and Ruby's World. [Details](#blaze-and-rubys-world) |
+| **Toy Box** | 1.0.0 | Squishies, pop-its, fidget spinners, hula hoops, jump ropes, yo-yos, kites, balloons, bouncy balls, a foam blaster, an RC car, a skateboard, plushies and trampolines. [Details](#toy-box) |
 
 ## What each add-on does
 
@@ -1017,3 +1019,40 @@ note above the hotbar instead).
 
 Treasure hunt with riddle clues, mystery doors to
 surprise rooms, floor-is-lava challenge, magic paintbrush, hide-and-seek wand. Sneaky Heist: play as a guard (one player catches the others), more manors to choose from.
+
+### Blaze and Ruby's World
+
+A pre-built world (`BlazeAndRubysWorld.mcworld`, made by `tools/make_blaze_world.py`) in the style of a Minecraft
+YouTuber's adventure map. Blaze and Ruby are original characters (a fire-themed hero and his best friend).
+The Blaze World and Toy Box add-ons come inside the world.
+
+- **Blaze Town** (middle): flame fountain plaza, Blaze's house (secret lab under the rug by the sofa), Ruby's house
+  (dress-up chests, pet corner), the Noob, Pro, Hacker and God houses, the Lucky Block field (refills every morning),
+  the Toy Store, a playground with the "free diamonds" troll trap, a secret bunker inside a tree, and a disco arcade.
+- Eight lands joined by roads, each with a coloured arch in town: **Lava Land** (lava castle, volcano with a secret
+  base, lava parkour; you get fire resistance there), **Millionaire Mansion** (pool, garage, cinema, helipad, bunker
+  under the pool house, a gold vault with a colour code hidden in the pink bedroom), **Ice Land** (igloo with a secret
+  basement, ice parkour tower, snow fort), **Ocean** (glass tunnel to an underwater base, treasure island),
+  **Puzzle Park** (3-room Escape Room, rainbow parkour, hedge maze), **Desert** (pyramid: find 4 gold buttons),
+  **Jungle** (treehouse village with rope bridges, temple: find 3 levers), **Sky Land** (sky tower, floating islands
+  with a jump course and a sky house with an elytra, a hot air balloon).
+- **Blaze and Ruby** live in their houses. Tap one: Follow me, Stay here, Show me a secret (a sparkle trail to the
+  nearest puzzle or place you haven't found yet), or a Lucky Block (one a day). Out in the lands they sometimes pop up
+  to play and follow you for a while.
+- **Lucky Blocks**: treasure, a toy, a pet, a farm party, fireworks, a rainbow tower, cakes, floating, super speed,
+  chicken rain, armour, tools, golden apples, more lucky blocks, or a visit from Blaze or Ruby.
+- Survival, Peaceful, no fall damage, keep inventory, no fire spread.
+- Testing (cheats on): `/scriptevent blaze:visit`, `/scriptevent blaze:solve`, `/scriptevent blaze:reset`,
+  `/scriptevent blaze:lucky <name>`.
+
+### Toy Box
+
+- **Toy Box** given on first join: tap it to pick any toy. Toys are also in the Toy Store in Blaze Town.
+- Tap a toy to play: squishies squish, the pop-it pops, the fidget spinner spins, slime putty stretches, the puzzle
+  cube gets solved, the bubble wand blows bubbles, the confetti popper pops.
+- The hula hoop and jump rope play for 10 seconds (tap again to stop); the yo-yo goes up and down; the kite and the
+  balloon fly above you while you hold them (the balloon makes you float down slowly).
+- Bouncy ball: throw it and it bounces; tap it to pick it up. Foam blaster: harmless foam darts.
+- RC car: tap to put it down, hold the remote and look where it should drive; crouch and tap to put it away.
+- Skateboard: put it down and tap to ride; crouch and tap to pick up. Plushies (teddy, bunny, puppy, unicorn,
+  dino): tap for a hug, crouch and tap to pick up. Trampolines bounce you high.

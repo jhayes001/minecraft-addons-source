@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:cube_puzzle_1",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_cube_puzzle_1"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Puzzle Cube"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

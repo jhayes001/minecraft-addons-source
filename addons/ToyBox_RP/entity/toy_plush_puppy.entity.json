@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:plush_puppy",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_plush_puppy"
+      },
+      "geometry": {
+        "default": "geometry.toy_plush_puppy"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

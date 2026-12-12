@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "toy_box",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "toy_trampoline_top": {
+      "textures": "textures/blocks/toy_trampoline_top"
+    },
+    "toy_trampoline_side": {
+      "textures": "textures/blocks/toy_trampoline_side"
+    }
+  }
+}

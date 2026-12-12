@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:yoyo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_yoyo"
+      },
+      "geometry": {
+        "default": "geometry.toy_yoyo"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "play": "animation.toy.yoyo"
+      },
+      "scripts": {
+        "animate": [
+          "play"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "toy:plush_unicorn",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/toy_plush_unicorn"
+      },
+      "geometry": {
+        "default": "geometry.toy_plush_unicorn"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

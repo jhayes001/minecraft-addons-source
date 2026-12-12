@@ -1,0 +1,111 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.toy.hoop": {
+      "loop": true,
+      "bones": {
+        "ring": {
+          "rotation": [
+            "math.sin(query.life_time * 900) * 10",
+            "query.life_time * -900",
+            "math.cos(query.life_time * 900) * 10"
+          ]
+        }
+      }
+    },
+    "animation.toy.rope": {
+      "loop": true,
+      "bones": {
+        "rope": {
+          "rotation": [
+            "query.life_time * -560",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.toy.yoyo": {
+      "loop": true,
+      "bones": {
+        "yoyo": {
+          "position": [
+            0,
+            "-math.abs(math.sin(query.life_time * 200)) * 14",
+            0
+          ],
+          "rotation": [
+            "query.life_time * 1400",
+            0,
+            0
+          ]
+        },
+        "string": {
+          "scale": [
+            1,
+            "math.max(0.05, math.abs(math.sin(query.life_time * 200)) * 0.9 + 0.05)",
+            1
+          ]
+        }
+      }
+    },
+    "animation.toy.kite": {
+      "loop": true,
+      "bones": {
+        "kite": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.life_time * 80) * 14"
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 50) * 4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.toy.balloon": {
+      "loop": true,
+      "bones": {
+        "balloon": {
+          "rotation": [
+            "math.sin(query.life_time * 70) * 6",
+            0,
+            "math.cos(query.life_time * 55) * 6"
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 90) * 1",
+            0
+          ]
+        }
+      }
+    },
+    "animation.toy.ball": {
+      "loop": true,
+      "bones": {
+        "ball": {
+          "rotation": [
+            "query.life_time * 400",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.toy.rc_car": {
+      "loop": true,
+      "bones": {
+        "wheels": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 2000) * 0.15",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

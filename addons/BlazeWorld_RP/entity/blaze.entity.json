@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "blaze:blaze",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/blaze_npc"
+      },
+      "geometry": {
+        "default": "geometry.blaze_npc"
+      },
+      "animations": {
+        "walk": "animation.blaze_npc.walk",
+        "idle": "animation.blaze_npc.idle",
+        "look": "animation.blaze_npc.look",
+        "wave": "animation.blaze_npc.wave"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "idle",
+          "look",
+          {
+            "wave": "query.mark_variant == 1"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#e0461e",
+        "overlay_color": "#ffd23c"
+      }
+    }
+  }
+}

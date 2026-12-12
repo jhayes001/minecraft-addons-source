@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Toy Box Resources",
+    "description": "Toy models and pictures.",
+    "uuid": "2a0530ea-2120-5e9b-9120-9d9f178a9b2a",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "4bbf08bb-4357-5476-8270-2badcf366f04",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

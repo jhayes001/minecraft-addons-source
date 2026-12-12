@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "blaze:lucky_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " G ",
+      "GYG",
+      " G "
+    ],
+    "key": {
+      "G": "minecraft:gold_ingot",
+      "Y": "minecraft:yellow_dye"
+    },
+    "unlock": [
+      {
+        "item": "minecraft:gold_ingot"
+      }
+    ],
+    "result": {
+      "item": "blaze:lucky_block",
+      "count": 2
+    }
+  }
+}

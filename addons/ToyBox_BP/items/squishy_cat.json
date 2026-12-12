@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "toy:squishy_cat",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "toy_squishy_cat"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Squishy Cat"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}
