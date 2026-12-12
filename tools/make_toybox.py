@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 NS = uuid.UUID("0c3d9a3e-51e2-4f0a-8d0e-6f2b8f4e7a21")
 def uid(name): return str(uuid.uuid5(NS, name))
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]
 
 def save_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -612,7 +612,7 @@ def write(base):
         "result": {"item": "toy:trampoline", "count": 2}}})
     save_json(os.path.join(bp, "recipes", "toy_box.json"), {"format_version": "1.20.10", "minecraft:recipe_shaped": {
         "description": {"identifier": "toy:toy_box"}, "tags": ["crafting_table"], "pattern": ["PPP", "PDP", "PPP"],
-        "key": {"P": "minecraft:planks", "D": "minecraft:pink_dye"}, "unlock": [{"item": "minecraft:pink_dye"}],
+        "key": {"P": {"tag": "minecraft:planks"}, "D": "minecraft:pink_dye"}, "unlock": [{"item": "minecraft:pink_dye"}],
         "result": {"item": "toy:toy_box", "count": 1}}})
     lang.append("tile.toy:trampoline.name=Trampoline")
     # entities

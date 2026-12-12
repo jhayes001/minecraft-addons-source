@@ -13,7 +13,9 @@
       "PPP"
     ],
     "key": {
-      "P": "minecraft:planks",
+      "P": {
+        "tag": "minecraft:planks"
+      },
       "D": "minecraft:pink_dye"
     },
     "unlock": [
