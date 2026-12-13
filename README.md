@@ -895,6 +895,9 @@ note above the hotbar instead).
 
 ## Changelog
 
+**Metropolis People**
+- 1.0.0: first version: about 1,280 people round the city in about 50 outfits; tap to say hi; presents once a day.
+
 **Dino Park**
 - 1.0.0: first version: 8 dinosaurs from eggs that grow up, riding (two seats on the big plant-eaters), a pterodactyl you can fly, and a T. rex that stomps through every 2-3 days knocking down trees but never builds.
 
@@ -1077,11 +1080,30 @@ A pre-built world (`Metropolis.mcworld`, made by `tools/make_metropolis_world.py
 - **Suburbs:** about 270 furnished houses (1 or 2 floors, garages with cars, back yards with pools, trampolines,
   swings, gardens or dog houses), and three parks: Maple Park (soccer field, pond, playground), Lakeside Park (lake,
   beach, pier) and Sunset Park (baseball field, skate ramps, playground).
+- **People** (the Metropolis People add-on, built into the world): about 1,280 people, each in a spot that fits:
+  the mayor in the council chamber, tellers and a guard at the bank, police at the front desk and on the corners,
+  firefighters by the trucks, doctors and nurses, a chef in every restaurant, shopkeepers in every shop, cashiers at
+  the grocery, teachers and kids at school, a librarian, a museum guide, office workers on the office floors, families
+  in the apartments, a conductor on every subway platform, pilots and flight attendants in the planes, mechanics in
+  the hangar, players on the fields and the court, a lifeguard at the lake, and neighbours in the suburbs (front
+  yards, back yards and at home). About 50 outfits, with different skin tones and hair.
+  - They appear when you come near (a few at a time) and the game tidies them away when everyone's far off.
+    "Stay" people keep close to their spot; "walk" people wander round it; anyone who wanders too far is put back.
+  - Tap someone: they wave and say something in their name tag (nothing pops up on the screen). Many give a little
+    present once a day: a pizza slice, an ice cream, a pet egg from the pet shop, a junior police badge, a firefighter
+    helmet, a lollipop from the doctor, pilot wings, a subway car (minecart) from a conductor, the key to the city
+    from the mayor, a gold coin from the bank...
+  - Works on a Metropolis world made before the people too: add `MetroPeople` (the .mcaddon) to that world (the city
+    is block-for-block the same).
+  - Testing (cheats on): `/scriptevent metro:count` (how many people are near you), `/scriptevent metro:clear`.
 - Start in Town Hall plaza; the chest there has minecarts, an elytra and rockets, a map and a spyglass.
 - Survival, Peaceful, no fall damage, keep inventory, no fire spread. (Switch to Creative in the world settings to fly.)
 - `tests/metropolis_world_test.py` checks every block state against Mojang's block list, and walks from every
   building's front door to every floor and the roof, from the street to both platforms of every station, along the jet
   bridges into the planes, and into every house and up its stairs.
+  It also checks every person has room to stand at their spot. `tools/make_metro_people.py` makes the add-on (outfits,
+  model, entity); `tools/make_metropolis_world.py` writes the people's spots (`MetroPeople_BP/scripts/people_data.js`,
+  using its own random numbers so the city never changes); `tests/metro_people_test.cjs` runs the script in a fake world.
 
 ### Toy Box
 

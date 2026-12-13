@@ -1,0 +1,97 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "metro:person",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "s0": "textures/entity/metro_people/s0",
+        "s1": "textures/entity/metro_people/s1",
+        "s2": "textures/entity/metro_people/s2",
+        "s3": "textures/entity/metro_people/s3",
+        "s4": "textures/entity/metro_people/s4",
+        "s5": "textures/entity/metro_people/s5",
+        "s6": "textures/entity/metro_people/s6",
+        "s7": "textures/entity/metro_people/s7",
+        "s8": "textures/entity/metro_people/s8",
+        "s9": "textures/entity/metro_people/s9",
+        "s10": "textures/entity/metro_people/s10",
+        "s11": "textures/entity/metro_people/s11",
+        "s12": "textures/entity/metro_people/s12",
+        "s13": "textures/entity/metro_people/s13",
+        "s14": "textures/entity/metro_people/s14",
+        "s15": "textures/entity/metro_people/s15",
+        "s16": "textures/entity/metro_people/s16",
+        "s17": "textures/entity/metro_people/s17",
+        "s18": "textures/entity/metro_people/s18",
+        "s19": "textures/entity/metro_people/s19",
+        "s20": "textures/entity/metro_people/s20",
+        "s21": "textures/entity/metro_people/s21",
+        "s22": "textures/entity/metro_people/s22",
+        "s23": "textures/entity/metro_people/s23",
+        "s24": "textures/entity/metro_people/s24",
+        "s25": "textures/entity/metro_people/s25",
+        "s26": "textures/entity/metro_people/s26",
+        "s27": "textures/entity/metro_people/s27",
+        "s28": "textures/entity/metro_people/s28",
+        "s29": "textures/entity/metro_people/s29",
+        "s30": "textures/entity/metro_people/s30",
+        "s31": "textures/entity/metro_people/s31",
+        "s32": "textures/entity/metro_people/s32",
+        "s33": "textures/entity/metro_people/s33",
+        "s34": "textures/entity/metro_people/s34",
+        "s35": "textures/entity/metro_people/s35",
+        "s36": "textures/entity/metro_people/s36",
+        "s37": "textures/entity/metro_people/s37",
+        "s38": "textures/entity/metro_people/s38",
+        "s39": "textures/entity/metro_people/s39",
+        "s40": "textures/entity/metro_people/s40",
+        "s41": "textures/entity/metro_people/s41",
+        "s42": "textures/entity/metro_people/s42",
+        "s43": "textures/entity/metro_people/s43",
+        "s44": "textures/entity/metro_people/s44",
+        "s45": "textures/entity/metro_people/s45",
+        "s46": "textures/entity/metro_people/s46",
+        "s47": "textures/entity/metro_people/s47",
+        "s48": "textures/entity/metro_people/s48",
+        "s49": "textures/entity/metro_people/s49",
+        "s50": "textures/entity/metro_people/s50",
+        "s51": "textures/entity/metro_people/s51",
+        "s52": "textures/entity/metro_people/s52",
+        "s53": "textures/entity/metro_people/s53",
+        "s54": "textures/entity/metro_people/s54",
+        "s55": "textures/entity/metro_people/s55",
+        "s56": "textures/entity/metro_people/s56",
+        "s57": "textures/entity/metro_people/s57"
+      },
+      "geometry": {
+        "default": "geometry.metro_person"
+      },
+      "animations": {
+        "walk": "animation.metro_person.walk",
+        "idle": "animation.metro_person.idle",
+        "look": "animation.metro_person.look",
+        "wave": "animation.metro_person.wave"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "idle",
+          "look",
+          {
+            "wave": "query.mark_variant == 1"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.metro_person"
+      ],
+      "spawn_egg": {
+        "base_color": "#2c4fa0",
+        "overlay_color": "#f0c040"
+      }
+    }
+  }
+}

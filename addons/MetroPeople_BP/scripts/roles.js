@@ -1,0 +1,4 @@
+// Written by tools/make_metro_people.py. Do not edit by hand.
+export const VARIANTS = {"police": [0, 1], "firefighter": [2, 3], "doctor": [4, 5], "nurse": [6, 7], "pilot": [8, 9], "flight_attendant": [10, 11], "chef": [12, 13], "shop_green": [14, 15], "shop_red": [16, 17], "mail": [18, 19], "teacher": [20, 21], "mayor": [22, 23], "banker": [24, 25], "guard": [26], "librarian": [27, 28], "office": [29, 30, 31, 32], "conductor": [33, 34], "kid": [35, 36, 37, 38, 39], "casual": [40, 41, 42, 43, 44], "lifeguard": [45], "sports": [46, 47, 48, 49], "bellhop": [50], "mechanic": [51, 52], "grandparent": [53, 54], "tourist": [55, 56], "guide": [57]};
+export const KIDS = [35, 36, 37, 38, 39];
+export const FEMININE = [1, 5, 6, 9, 10, 14, 16, 19, 20, 22, 25, 27, 30, 32, 34, 37, 38, 39, 41, 43, 44, 48, 53, 56];

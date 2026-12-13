@@ -475,6 +475,66 @@ def standing_sign(v, x, y, z, facing, text, wood="spruce"):
     v.w.set(wx, y + v.oy, wz, blk(name, ground_sign_direction=rot_dir))
     v.w.block_entities.append((wx, y + v.oy, wz, sign_nbt(wx, y + v.oy + Y_OFF, wz, text)))
 
+# ---------------------------------------------------------------- people (spots for the Metropolis People add-on)
+# Spots are chosen with their own random numbers (seeded from the place), so adding people never changes the city.
+import zlib
+
+def _prng(*key):
+    return random.Random(zlib.crc32(repr(key).encode()))
+
+def standable(w, x, y, z):
+    """Feet at y: two blocks of room and something solid underneath."""
+    if not (X0 <= x < X1 and Z0 <= z < Z1 and MIN_Y < y < MAX_Y - 2):
+        return False
+    a, b, c = w.get(x, y, z), w.get(x, y + 1, z), w.get(x, y - 1, z)
+    ok = _pass_ids()
+    return a in ok and b in ok and c not in ok and c != WATER and pw.PALETTE[int(c)][0] not in (
+        "minecraft:rail", "minecraft:golden_rail", "minecraft:scaffolding")
+
+_PASS = {"n": -1, "ids": set()}
+PASS_WORDS = ("carpet", "tulip", "poppy", "dandelion", "allium", "bluet", "daisy", "cornflower", "lily_of", "short_grass",
+              "fern", "tall_grass", "petals", "button", "pressure_plate", "torch", "wall_sign", "standing_sign")
+def _pass_ids():
+    if _PASS["n"] != len(pw.PALETTE):
+        ids = {AIR}
+        for i, (n, st) in enumerate(pw.PALETTE):
+            if any(wd in n for wd in PASS_WORDS) and "block" not in n and "trapdoor" not in n:
+                ids.add(i)
+        _PASS["n"], _PASS["ids"] = len(pw.PALETTE), ids
+    return _PASS["ids"]
+
+def add_person(w, x, y, z, role, mode="stay", leash=None, gift=None, say=None):
+    w.__dict__.setdefault("people", []).append(
+        {"p": [int(x), int(y), int(z)], "role": role, "mode": mode,
+         "leash": leash if leash is not None else (5 if mode == "stay" else 16),
+         **({"gift": gift} if gift else {}), **({"say": say} if say else {})})
+
+def people_in(v, cells, y, roles, key, mode="stay", leash=None, gift=None, say=None, avoid=()):
+    """Put people (one per role in `roles`) on free standing cells of a room (local coords, feet at y)."""
+    cand = sorted(c for c in cells if c not in avoid)
+    r = _prng("people", v.to_world(0, 0), v.rot, y, key)
+    r.shuffle(cand)
+    used = set()
+    k = 0
+    for (x, z) in cand:
+        if k >= len(roles):
+            break
+        wx, wz = v.to_world(x, z)
+        if (x, z) in used or not standable(v.w, wx, y + v.oy, wz):
+            continue
+        add_person(v.w, wx, y + v.oy, wz, roles[k], mode, leash, gift if k == 0 else None, say if k == 0 else None)
+        used |= {(x + a, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        k += 1
+
+def people_rect(v, x0, x1, z0, z1, y, roles, key, **kw):
+    people_in(v, {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}, y, roles, key, **kw)
+
+def pick_roles(key, pool, n):
+    r = _prng("roles", key)
+    return [r.choice(pool) for _ in range(n)]
+
+CROWD = ["casual", "casual", "casual", "office", "tourist", "grandparent", "kid", "kid"]
+
 # ---------------------------------------------------------------- furniture
 def chair(v, x, y, z, facing, mat=None):
     """A chair you sit in facing `facing` (its back is on the other side)."""
@@ -782,7 +842,7 @@ def tower(v, W, D, floors, style, programs, rng, shape="rect", setbacks=(), crow
     cx, cz = W // 2, D // 2
     qx, qz = cx - 4, cz - 2
     cb = core_box(qx, qz)
-    info = {"ys": ys, "core": (qx, qz), "W": W, "D": D, "masks": masks}
+    info = {"ys": ys, "core": (qx, qz), "W": W, "D": D, "masks": masks, "name": name or ""}
     X, Z = np.meshgrid(np.arange(W), np.arange(D), indexing="ij")
     core_m = (X >= cb[0]) & (X <= cb[1]) & (Z >= cb[2]) & (Z <= cb[3])
     if core is True and W < 17:
@@ -918,6 +978,9 @@ def prog_lobby(v, cells, keep, y, rng, info):
             for (x, z) in cs:
                 chair(v, x, y, z, inn, stairs("dark_oak_stairs"))
             r.take(cs)
+    nm = info.get("name", "")
+    roles = ["bellhop", "office"] if "Hotel" in nm else ["guard", "casual"] if "Apartments" in nm else ["office", "casual"]
+    people_in(v, cells, y, roles, ("lobby", nm), avoid=keep, say=["Welcome to " + nm + "!"] if nm else None)
 
 def prog_office(v, cells, keep, y, rng, info):
     """Rows of desks with screens and chairs, plants, a water cooler and a meeting table."""
@@ -941,6 +1004,8 @@ def prog_office(v, cells, keep, y, rng, info):
     r.along_wall(BOOKSHELF, 3)
     r.along_wall(WHITE_C, 1, WHITE_C)                         # whiteboard
     r.dining()
+    k = (info.get("name", ""), y)
+    people_in(v, cells, y, pick_roles(k, ["office"] * 3 + ["casual"], 2 if _prng(k).random() < 0.5 else 1), k, avoid=keep)
 
 def prog_apartments(v, cells, keep, y, rng, info):
     """Four apartments round the core: walls from the corridor out to the windows, a front door into each."""
@@ -1002,6 +1067,8 @@ def prog_apartments(v, cells, keep, y, rng, info):
             r.take([cs[0], (x + ix, z + iz)])
         r.plants(4)
         r.rug(col)
+    k = ("apts", info.get("name", ""), y)
+    people_in(v, cells, y, pick_roles(k, ["casual", "casual", "grandparent", "kid", "kid", "office"], 2), k, leash=8)
 
 def prog_hotel(v, cells, keep, y, rng, info):
     """Hotel rooms all round: corridor round the core, rooms between the corridor and the windows."""
@@ -1062,6 +1129,9 @@ def prog_hotel(v, cells, keep, y, rng, info):
             tv(v, cs2[0][0], y, cs2[0][1], 0 if inn in (2, 3) else 2)
             r.take(cs2)
         r.plants(1)
+    k = ("hotel", y)
+    if _prng(k).random() < 0.6:
+        people_in(v, cells, y, ["tourist"], k, avoid=keep, mode="walk", leash=12)
 
 def prog_restaurant(v, cells, keep, y, rng, info):
     r = Room(v, cells, y, rng)
@@ -1075,6 +1145,9 @@ def prog_restaurant(v, cells, keep, y, rng, info):
     r.kitchen()
     r.kitchen()
     r.plants(6)
+    k = ("restaurant", info.get("name", ""), y)
+    people_in(v, cells, y, ["chef"], k + ("chef",), avoid=keep, gift="chef")
+    people_in(v, cells, y, pick_roles(k, ["casual", "tourist", "office", "grandparent", "kid"], 3), k, avoid=keep)
 
 def prog_deck(v, cells, keep, y, rng, info):
     """Observation deck: benches facing out, telescopes, plants."""
@@ -1099,6 +1172,9 @@ def prog_deck(v, cells, keep, y, rng, info):
             chair(v, x + ix, y, z + iz, OPP[inn], stairs("dark_oak_stairs"))
         r.take(cs + [(x + ix, z + iz) for x, z in cs])
     r.plants(8)
+    k = ("deck", info.get("name", ""), y)
+    people_in(v, cells, y, pick_roles(k, ["tourist", "tourist", "kid", "casual"], 2), k, avoid=keep, mode="walk", leash=12,
+              say=["Wow! You can see the whole city!"])
 
 def prog_gym(v, cells, keep, y, rng, info):
     r = Room(v, cells, y, rng)
@@ -1116,6 +1192,7 @@ def prog_gym(v, cells, keep, y, rng, info):
             if r.free((x, z)) and v.get(x, y, z) == AIR and (x // 3 + z // 3) % 2 == 0:
                 v.set(x, y, z, carpet("blue"))
     r.along_wall(IRON_BLOCK, 1, sglass("light_blue"))
+    people_in(v, cells, y, ["sports", "sports"], ("gym", info.get("name", ""), y), avoid=keep)
 
 def prog_ward(v, cells, keep, y, rng, info):
     """A hospital ward: beds along the walls with curtains between, medicine shelves."""
@@ -1129,6 +1206,8 @@ def prog_ward(v, cells, keep, y, rng, info):
     r.along_wall(blk("white_shulker_box"), 2)
     r.plants(3)
     r.along_wall(IRON_BLOCK, 1, sglass("light_blue"))
+    k = ("ward", info.get("name", ""), y)
+    people_in(v, cells, y, ["nurse", "doctor" if _prng(k).random() < 0.5 else "grandparent"], k, avoid=keep, gift="doctor")
 
 PROGRAMS = {"empty": prog_empty, "lobby": prog_lobby, "office": prog_office, "apartments": prog_apartments,
             "hotel": prog_hotel, "restaurant": prog_restaurant, "deck": prog_deck, "gym": prog_gym, "ward": prog_ward}
@@ -1377,6 +1456,12 @@ def shop_inside(v, kind, cells, keep, y, rng, name_prefix="shop"):
         r.along_wall(TARGET, 3); r.along_wall(HAY, 2)
     r.plants(2)
     r.rug(col)
+    role = {"Pizza": "chef", "Bakery": "chef", "Ice Cream": "shop_red", "Candy": "shop_red", "Cafe": "shop_red",
+            "Arcade": "casual"}.get(kind, "shop_green")
+    people_in(v, cells, y, [role], ("shop", kind, name_prefix, y, min(cells, default=(0, 0))), avoid=keep, gift="shop:" + kind)
+    k = ("shoppers", kind, name_prefix, y, min(cells, default=(0, 0)))
+    if _prng(k).random() < 0.5:
+        people_in(v, cells, y, pick_roles(k, CROWD, 1), k, avoid=keep, mode="walk", leash=6)
 
 def shopfront(v, x0, x1, y, z, name, col, rng, awning=True):
     """Glass shop windows along local z = z between x0..x1, an open door in the middle, a sign, an awning (front +z)."""
@@ -1538,6 +1623,9 @@ def prog_townhall(v, cells, keep, y, rng, info):
             if v.get(x, y, z) == AIR and (x, z) in cells:
                 v.set(x, y, z, carpet("red"))
     r.plants(6)
+    people_in(v, {(W // 2 + a, cb[2] - 4 + b) for a in (-2, -1, 1, 2) for b in (0, -1)}, y, ["mayor"], "mayor", gift="mayor",
+              say=["Welcome to Metropolis!", "I'm the mayor. I take care of the city."])
+    people_in(v, cells, y, ["office", "casual", "grandparent"], ("townhall", y), avoid=keep)
 
 def prog_mayor(v, cells, keep, y, rng, info):
     r = room_of(v, cells, keep, y, rng)
@@ -1556,6 +1644,7 @@ def prog_mayor(v, cells, keep, y, rng, info):
     r.plants(6)
     r.rug("red")
     prog_office(v, r.cells - r.used, keep, y, rng, info)
+    people_in(v, cells, y, ["office"], ("mayor office", y), avoid=keep)
 
 def prog_bank(v, cells, keep, y, rng, info):
     """The bank hall: a teller counter with bars, waiting benches, and the vault full of gold behind an iron door."""
@@ -1603,6 +1692,10 @@ def prog_bank(v, cells, keep, y, rng, info):
                 chair(v, x, y, z, inn, stairs("dark_oak_stairs"))
             r.take(cs)
     r.plants(6)
+    people_in(v, {(x, tz - 1) for x in range(3, W - 3)}, y, ["banker", "banker"], "tellers", gift="banker")
+    people_in(v, {(vx1 + a, (vz0 + vz1) // 2 + b) for a in (2, 3) for b in (-2, 2)}, y, ["guard"], "vault guard",
+              say=["I guard the gold!", "The vault is full of gold!"])
+    people_in(v, cells, y, ["casual", "grandparent"], ("bank", y), avoid=keep)
 
 def prog_police(v, cells, keep, y, rng, info):
     W, D = info["W"], info["D"]
@@ -1634,6 +1727,8 @@ def prog_police(v, cells, keep, y, rng, info):
     r.along_wall(IRON_BLOCK, 1, sglass("light_blue"))
     r.plants(4)
     prog_office(v, r.cells - r.used, keep, y, rng, info)
+    people_in(v, {(x, tz - 1) for x in range(4, W - 4)}, y, ["police"], "front desk", gift="police")
+    people_in(v, cells, y, ["police", "police"], ("police", y), avoid=keep, gift="police")
 
 def prog_er(v, cells, keep, y, rng, info):
     W, D = info["W"], info["D"]
@@ -1652,6 +1747,8 @@ def prog_er(v, cells, keep, y, rng, info):
             r.take(cs)
     r.chest("hospital", [("golden_apple", 4), ("honey_bottle", 8), ("milk_bucket", 2), ("glistering_melon_slice", 8)])
     prog_ward(v, r.cells - r.used, keep, y, rng, info)
+    people_in(v, {(x, tz - 1) for x in range(4, W - 4)}, y, ["nurse"], "er desk", gift="doctor")
+    people_in(v, cells, y, ["doctor", "grandparent", "kid"], ("er", y), avoid=keep, gift="doctor")
 
 def prog_post(v, cells, keep, y, rng, info):
     W, D = info["W"], info["D"]
@@ -1680,6 +1777,8 @@ def prog_post(v, cells, keep, y, rng, info):
     r.plants(4)
     for _ in range(3):
         r.dining()
+    people_in(v, {(x, tz - 1) for x in range(3, W - 3)}, y, ["mail", "mail"], "post counter", gift="mail")
+    people_in(v, cells, y, ["casual"], ("post", y), avoid=keep)
 
 def prog_library(v, cells, keep, y, rng, info):
     W, D = info["W"], info["D"]
@@ -1697,6 +1796,8 @@ def prog_library(v, cells, keep, y, rng, info):
     r.along_wall(blk("enchanting_table"), 1)
     r.chest("library", [("book", 16), ("writable_book", 4), ("map", 2), ("compass", 1)])
     r.plants(4)
+    k = ("library", y)
+    people_in(v, cells, y, ["librarian"] + pick_roles(k, ["kid", "casual", "grandparent"], 2), k, avoid=keep, gift="librarian")
 
 def prog_classroom(v, cells, keep, y, rng, info):
     """Desks in rows facing a blackboard, a teacher's desk."""
@@ -1716,6 +1817,10 @@ def prog_classroom(v, cells, keep, y, rng, info):
     r.chest("school", [("book", 8), ("writable_book", 4), ("paper", 32), ("map", 2), ("cookie", 8)])
     r.along_wall(BOOKSHELF, 3)
     r.plants(3)
+    k = ("class", y)
+    people_in(v, {(x, min(zs) + 1) for x in range(min(xs) + 2, max(xs) - 1)}, y, ["teacher"], k + ("t",), gift="teacher",
+              say=["Time to learn!", "Good job today!"])
+    people_in(v, cells, y, ["kid", "kid", "kid"], k)
 
 def prog_school_ground(v, cells, keep, y, rng, info):
     """The gym: a basketball court with hoops."""
@@ -1730,6 +1835,7 @@ def prog_school_ground(v, cells, keep, y, rng, info):
             fill(v, x, x, y, y + 3, z, z, IRON_BARS)
             v.set(x, y + 3, z, cc("orange"))
     prog_lobby(v, {c for c in cells if c[1] > (min(zs) + max(zs)) // 2 + 3}, keep, y, rng, info)
+    people_in(v, cells, y, ["kid", "kid", "kid", "sports"], ("school gym", y), avoid=keep, mode="walk", leash=10)
 
 def prog_grocery(v, cells, keep, y, rng, info):
     """Aisles of food barrels and chests, produce bins, freezers, checkouts by the door."""
@@ -1764,6 +1870,8 @@ def prog_grocery(v, cells, keep, y, rng, info):
             v.set(x + 1, y + 1, z, blk("light_weighted_pressure_plate", redstone_signal=0))
             r.take([(x, z), (x + 1, z)])
     r.plants(4)
+    people_in(v, {(x, zf - 3) for x in range(min(xs) + 2, max(xs) - 1)}, y, ["shop_green", "shop_green"], "checkout", gift="grocery")
+    people_in(v, cells, y, ["casual", "grandparent", "kid"], ("grocery", y), avoid=keep, mode="walk", leash=14)
 
 def prog_mall(v, cells, keep, y, rng, info, food_court=False):
     """Shops all round the outside of the floor, each open to the middle; benches and a fountain in the middle."""
@@ -1810,6 +1918,8 @@ def prog_mall(v, cells, keep, y, rng, info, food_court=False):
         r = room_of(v, {(x, z) for (x, z) in cells if rx0 <= x <= rx1 and rz0 <= z <= rz1}, keep, y, rng)
         for _ in range(8):
             r.dining()
+    people_in(v, {(x, z) for (x, z) in cells if rx0 <= x <= rx1 and rz0 <= z <= rz1}, y,
+              pick_roles(("mall", y), CROWD, 4), ("mall", y), avoid=keep, mode="walk", leash=12)
 
 def prog_food_court(v, cells, keep, y, rng, info):
     prog_mall(v, cells, keep, y, rng, info, food_court=True)
@@ -1824,6 +1934,7 @@ def prog_bunks(v, cells, keep, y, rng, info):
     r.sofa("red")
     r.chest("fire station", [("water_bucket", 4), ("bucket", 4), ("fire_charge", 0) if False else ("iron_helmet", 2), ("cooked_beef", 8)])
     r.plants(3)
+    people_in(v, cells, y, ["firefighter", "firefighter"], ("bunks", y), avoid=keep, gift="firefighter")
 
 for _k, _f in (("townhall", prog_townhall), ("mayor", prog_mayor), ("bank", prog_bank), ("police", prog_police),
                ("er", prog_er), ("post", prog_post), ("library", prog_library), ("classroom", prog_classroom),
@@ -3312,6 +3423,9 @@ def prog_terminal_ground(v, cells, keep, y, rng, info):
                 chair(v, x, y, z, inn, stairs("dark_oak_stairs"))
             r.take(cs)
     r.plants(8)
+    people_in(v, {(x, zc - 1) for x in range(min(xs) + 3, max(xs) - 2)}, y, ["flight_attendant", "flight_attendant"],
+              "check-in", gift="flight", say=["Where are you flying today?"])
+    people_in(v, cells, y, ["tourist", "tourist", "casual", "kid", "office"], ("terminal", y), avoid=keep, mode="walk", leash=16)
 
 def prog_terminal_gates(v, cells, keep, y, rng, info):
     """Rows of seats at the gates and a toy shop."""
@@ -3323,7 +3437,164 @@ def prog_terminal_gates(v, cells, keep, y, rng, info):
                 chair(v, x, y, z, 3, stairs("dark_oak_stairs") if False else BIRCH_STAIRS); r.take([(x, z)])
     shop_inside(v, "Toys", {c for c in cells if c[0] < min(xs) + 12 and c[1] > max(zs) - 12}, keep, y, rng, "airport")
     r.plants(8)
+    people_in(v, cells, y, ["tourist", "kid", "casual", "pilot"], ("gates", y), avoid=keep, mode="walk", leash=14, gift="pilot")
 
+
+# ---------------------------------------------------------------- people outdoors, in stations, planes and homes
+def covered(w, x, y, z, h=24):
+    return any(w.get(x, yy, z) != AIR for yy in range(y + 2, min(MAX_Y - 1, y + h)))
+
+def area_people(w, x0, x1, z0, z1, y, roles, key, outdoors=None, **kw):
+    """People on standable cells in a world rectangle (feet at y; outdoors True/False/None = either)."""
+    r = _prng("area", key)
+    cand = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
+    r.shuffle(cand)
+    used, k = set(), 0
+    for (x, z) in cand:
+        if k >= len(roles):
+            break
+        if (x, z) in used or not standable(w, x, y, z):
+            continue
+        if outdoors is not None and covered(w, x, y, z) == outdoors:
+            continue
+        if X0 <= x < X1 and Z0 <= z < Z1 and w.surf[x - X0, z - Z0] == 1:
+            continue                                   # not in the road
+        add_person(w, x, y, z, roles[k], **kw if k == 0 else {kk: vv for kk, vv in kw.items() if kk in ("mode", "leash")})
+        used |= {(x + a, z + b) for a in range(-2, 3) for b in range(-2, 3)}
+        k += 1
+
+def outdoor_people(w):
+    y = G + 1
+    # downtown blocks: what's outside (and in a few one-room buildings) depends on the block
+    for (i, j), spec in w.buildings.items():
+        x0, x1, z0, z1 = cell_rect(i, j)
+        kind = spec[0]
+        key = ("block", i, j)
+        out = dict(outdoors=True, mode="walk", leash=18)
+        if kind == "townhall":
+            area_people(w, x0, x1, z0, z1, y, pick_roles(key, CROWD, 6), key, outdoors=True, mode="walk", leash=14)
+        elif kind == "fire":
+            area_people(w, x0, x1, z0, z1, y, ["firefighter", "firefighter"], key, gift="firefighter",
+                        say=["Want to see my fire truck?", "Fire trucks are red so everyone sees them!"])
+        elif kind == "police":
+            area_people(w, x0, x1, z0, z1, y, ["police"], key, gift="police", say=["I keep the city safe!"], **out)
+        elif kind == "hospital":
+            area_people(w, x0, x1, z0, z1, y, ["nurse"], key, outdoors=True, say=["The ambulance is ready to help!"])
+        elif kind == "post":
+            area_people(w, x0 - 10, x1 + 10, z0 - 10, z1 + 10, y, ["mail"], key, gift="mail", outdoors=True, mode="walk", leash=40)
+        elif kind == "museum":
+            area_people(w, x0, x1, z0, z1, y, ["guide", "tourist", "kid", "grandparent"], key, outdoors=False, gift="guide",
+                        say=["That T. rex is my favourite!", "Look at the shiny gems!"])
+        elif kind == "theater":
+            area_people(w, x0, x1, z0, z1, y, ["shop_red"], key + ("t",), outdoors=False, gift="theater",
+                        say=["Popcorn! Get your popcorn!"])
+            area_people(w, x0, x1, z0, z1, y, ["casual", "kid", "kid"], key, outdoors=False)
+        elif kind == "school":
+            area_people(w, x0, x1, z0, z1, y, ["teacher", "kid", "kid", "kid", "kid"], key, outdoors=True, mode="walk", leash=12)
+        elif kind == "arena":
+            area_people(w, x0, x1, z0, z1, y, ["sports", "sports", "sports", "sports", "casual", "kid"], key, mode="walk", leash=10)
+        elif kind == "park":
+            area_people(w, x0, x1, z0, z1, y, pick_roles(key, CROWD + ["kid", "kid"], 6), key, mode="walk", leash=14)
+        elif kind == "gas":
+            area_people(w, x0, x1, z0, z1, y, ["mechanic"], key, say=["Fill her up!"])
+        elif kind == "parking":
+            area_people(w, x0, x1, z0, z1, y, ["casual"], key, outdoors=True, mode="walk", leash=12)
+        else:
+            area_people(w, x0, x1, z0, z1, y, pick_roles(key, CROWD, 2), key, **out)
+    # police on the corners of the big crossing, people on the boulevards
+    for k, (x, z) in enumerate(((MAIN_X - 12, CENTRAL_Z - 12), (MAIN_X + 12, CENTRAL_Z + 12))):
+        area_people(w, x - 3, x + 3, z - 3, z + 3, y, ["police"], ("corner", k), gift="police", mode="walk", leash=20,
+                    say=["Look both ways before you cross!"])
+    r = _prng("sidewalks")
+    for k in range(30):
+        c = r.choice(GRID_LINES)
+        t = r.randint(-CITY_EDGE + 8, CITY_EDGE - 8)
+        hw = street_hw(c)
+        x, z = (c + r.choice((-hw + 1, hw - 1)), t) if k % 2 else (t, c + r.choice((-hw + 1, hw - 1)))
+        area_people(w, x - 1, x + 1, z - 1, z + 1, y, pick_roles(("walker", k), CROWD, 1), ("walker", k), mode="walk", leash=20)
+    # the subway: a conductor and people waiting at every station
+    for (lname, col, axis, c, fy, L, stations) in LINES:
+        for (s0, sname) in stations:
+            px_, py_, pz_ = w.places[f"{lname} {sname} platform"]
+            terminal = sname in (stations[0][1], stations[-1][1])
+            ax_, az_ = (2, 12) if axis == "z" else (12, 2)
+            area_people(w, px_ - ax_, px_ + ax_, pz_ - az_, pz_ + az_, py_, ["conductor"], ("cond", lname, sname), gift="conductor",
+                        say=["All aboard!", "Put a cart on the track and press the button!" if terminal else
+                             "Sneak to get off the train!"])
+            ox, oz = (px_ - 10, pz_) if axis == "z" else (px_, pz_ + 10)
+            area_people(w, ox - ax_, ox + ax_, oz - az_, oz + az_, py_, pick_roles(("wait", lname, sname), CROWD, 2),
+                        ("wait", lname, sname))
+    # the airport: crew in each plane, people at the front, mechanics in the hangar, a controller in the tower
+    for i in range(len(GATES_Z)):
+        gx, gy, gz = w.places[f"gate {i + 1} plane"]
+        area_people(w, gx - 8, gx - 6, gz - 1, gz + 1, gy, ["pilot"], ("pilot", i), gift="pilot",
+                    say=["Welcome aboard!", "Ready for take-off!"])
+        area_people(w, gx - 1, gx + 3, gz, gz, gy, ["flight_attendant"], ("fa", i), gift="flight")
+    tx, ty, tz = w.places["control tower"]
+    area_people(w, tx - 3, tx + 3, tz - 3, tz + 3, ty, ["office"], "controller", say=["I help the planes land safely!"])
+    area_people(w, 378, 406, -244, -192, G + 1, ["mechanic", "mechanic"], "hangar", say=["I fix the planes!"])
+    area_people(w, AIRPORT[0] + 4, TERM[0] - 2, CENTRAL_Z - 12, CENTRAL_Z + 12, G + 1, ["tourist", "tourist", "casual"],
+                "airport front", outdoors=True, mode="walk", leash=12)
+    # parks in the suburbs
+    for idx, (roles, mode) in enumerate(((["sports"] * 6 + ["kid", "kid", "casual", "grandparent"], "walk"),
+                                         (["lifeguard", "kid", "kid", "kid", "casual", "grandparent", "casual"], "walk"),
+                                         (["sports"] * 4 + ["kid", "kid", "kid", "casual"], "walk"))):
+        (cx, cz), (hx, hz), name = w.parks[idx]
+        area_people(w, cx - hx, cx + hx, cz - hz, cz + hz, G + 1, roles, ("park", idx), outdoors=True, mode=mode, leash=14)
+    # suburbs: people at home, in the front yard, kids in the back yard; and a few out walking
+    for n, (rect, front) in enumerate(w.houses):
+        v, W, D = lot_view(w, rect, front)
+        r = _prng("home", rect)
+        if r.random() < 0.4:
+            people_rect(v, 1, W - 2, D - 4, D - 1, G + 1, [r.choice(["casual", "casual", "grandparent", "office"])], ("front", rect),
+                        mode="walk", leash=6)
+        if r.random() < 0.4:
+            people_rect(v, 1, W - 2, 1, max(1, D - 18), G + 1, ["kid"], ("back", rect), mode="walk", leash=6)
+        if r.random() < 0.35:
+            cells = {(x, z) for x in range(W) for z in range(D)
+                     if covered(w, *v.to_world(x, z)[:1], G + 1, v.to_world(x, z)[1]) if False} if False else None
+            inside = [(x, z) for x in range(2, W - 2) for z in range(2, D - 2)
+                      if covered(w, v.to_world(x, z)[0], G + 1, v.to_world(x, z)[1], 8)]
+            people_in(v, set(inside), G + 1, [r.choice(["casual", "grandparent", "kid"])], ("in", rect), leash=8)
+    r = _prng("suburb walkers")
+    for k in range(18):
+        ring = w.rings[k % 2]
+        x, z = ring[r.randrange(len(ring))]
+        x, z = int(round(x)), int(round(z))
+        role = "mail" if k < 3 else r.choice(CROWD)
+        area_people(w, x - 6, x + 6, z - 6, z + 6, G + 1, [role], ("sw", k), outdoors=True, mode="walk", leash=30,
+                    gift="mail" if role == "mail" else None)
+
+def settle_people(w):
+    """Every person must be able to stand where they start; nudge anyone who can't, drop duplicates."""
+    out, seen = [], set()
+    for pdat in getattr(w, "people", []):
+        x, y, z = pdat["p"]
+        spot = None
+        for d in range(0, 3):
+            for dy in (0, 1, -1):
+                for dx in range(-d, d + 1):
+                    for dz in range(-d, d + 1):
+                        if max(abs(dx), abs(dz)) != d or spot:
+                            continue
+                        if standable(w, x + dx, y + dy, z + dz) and (x + dx, y + dy, z + dz) not in seen:
+                            spot = (x + dx, y + dy, z + dz)
+        if spot:
+            pdat["p"] = list(spot)
+            seen.add(spot)
+            out.append(pdat)
+    for i, pdat in enumerate(out):
+        pdat["id"] = f"p{i}"
+    w.people = out
+
+def people_data_js(w):
+    rows = []
+    for pdat in w.people:
+        x, y, z = pdat["p"]
+        rows.append({**pdat, "p": [x, y + Y_OFF, z]})
+    return ("// Written by tools/make_metropolis_world.py. Do not edit by hand.\n"
+            "// Where the people of Metropolis live (game coordinates): role, stay or walk, how far they wander.\n"
+            "export const PEOPLE = " + json.dumps(rows, separators=(",", ":")) + ";\n")
 
 # ---------------------------------------------------------------- the whole world
 def generate(seed):
@@ -3341,6 +3612,7 @@ def generate(seed):
     place_houses(w); lap("houses")
     street_lights(w); lap("lights")
     greenbelt(w); lap("greenbelt")
+    outdoor_people(w); settle_people(w); lap("people")
     w.build_seconds = time.time() - t0
     return w
 
@@ -3396,6 +3668,9 @@ def chunk_records(w, cx, cz, palette_nbt):
     if bes:
         yield base + bytes([0x31]), b"".join(bes)
 
+PACKS = [("MetroPeople_BP", "behavior"), ("MetroPeople_RP", "resource")]
+PEOPLE_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "addons", "MetroPeople_BP", "scripts", "people_data.js")
+
 def write_world(w, out_dir, preview):
     import plyvel
     clean_block_entities(w)
@@ -3417,6 +3692,18 @@ def write_world(w, out_dir, preview):
         f.write(level_dat(w))
     with open(os.path.join(tmp, "levelname.txt"), "w") as f:
         f.write(WORLD_NAME)
+    addons = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "addons")
+    for kind in ("behavior", "resource"):
+        entries = []
+        for pack, k in PACKS:
+            if k != kind:
+                continue
+            src = os.path.join(addons, pack)
+            shutil.copytree(src, os.path.join(tmp, kind + "_packs", pack))
+            m = json.load(open(os.path.join(src, "manifest.json")))["header"]
+            entries.append({"pack_id": m["uuid"], "version": m["version"]})
+        with open(os.path.join(tmp, "world_%s_packs.json" % kind), "w") as f:
+            json.dump(entries, f, indent=2)
     from PIL import Image
     im = Image.open(preview).convert("RGB")
     im.thumbnail((800, 450))
@@ -3447,6 +3734,9 @@ def main():
     pw.render(w, down, region=(-240, 240, -240, 240), sc=2)
     pw.render(w, os.path.join(a.out, "metropolis_preview_airport.png"), region=(284, 512, -120, 160), sc=3)
     pw.render(w, os.path.join(a.out, "metropolis_preview_suburb.png"), region=(-330, -130, 300, 470), sc=3)
+    print(f"{len(w.people)} people")
+    with open(PEOPLE_DATA, "w") as f:
+        f.write(people_data_js(w))
     if not a.no_world:
         out, n = write_world(w, a.out, down)
         print(f"Wrote {out} ({os.path.getsize(out) // 1024} KB), {n} chunks")

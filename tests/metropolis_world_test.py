@@ -264,6 +264,23 @@ def main():
     check(n_ok == len(w.houses), f"{n_ok}/{len(w.houses)} houses: in through the front door")
     check(n_up_ok == n_up, f"{n_up_ok}/{n_up} two-floor houses: up the stairs to the bedrooms")
 
+    print("People")
+    import collections
+    bad = [p for p in w.people if not mw.standable(w, *p["p"])]
+    check(len(w.people) > 1000 and not bad, f"{len(w.people)} people, each with room to stand at their spot" + (f" (not: {bad[:3]})" if bad else ""))
+    ids = [p["id"] for p in w.people]
+    check(len(set(ids)) == len(ids) and len({tuple(p["p"]) for p in w.people}) == len(ids), "no two people share an id or a spot")
+    roles = collections.Counter(p["role"] for p in w.people)
+    for st in w.stations:
+        pass
+    n_cond = sum(1 for p in w.people if p["role"] == "conductor")
+    check(n_cond == len(w.stations), f"a conductor at every subway station ({n_cond}/{len(w.stations)})")
+    n_pilot = sum(1 for p in w.people if p["role"] == "pilot" and "Welcome aboard!" in p.get("say", []))
+    check(n_pilot == len(mw.GATES_Z), f"a pilot in every plane at the gates ({n_pilot}/{len(mw.GATES_Z)})")
+    for (k, role) in (("mayor", "mayor"), ("tellers", "banker"), ("checkout", "shop_green")):
+        check(roles[role] >= 1, f"there's a {role}")
+    print("  roles: " + ", ".join(f"{r} {n}" for r, n in roles.most_common()))
+
     print()
     print("FAILED: %d" % len(fails) if fails else "All checks passed.")
     sys.exit(1 if fails else 0)

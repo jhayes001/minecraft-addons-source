@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Metropolis People Resources",
+    "description": "Models and outfits for the people of Metropolis.",
+    "uuid": "210e5587-69f2-5f4b-b199-c05b6fa609e0",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "dab129ba-c336-5711-b2ce-6aa8a4d6f9ed",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
