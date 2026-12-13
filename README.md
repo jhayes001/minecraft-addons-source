@@ -1045,6 +1045,44 @@ The Blaze World and Toy Box add-ons come inside the world.
 - Testing (cheats on): `/scriptevent blaze:visit`, `/scriptevent blaze:solve`, `/scriptevent blaze:reset`,
   `/scriptevent blaze:lucky <name>`.
 
+### Metropolis
+
+A pre-built world (`Metropolis.mcworld`, made by `tools/make_metropolis_world.py`): a big city to explore, about
+1000 x 1000 blocks. No add-ons needed.
+
+- **City plan:** downtown is a 7 x 7 grid of city blocks (like Manhattan or Chicago), with the tallest towers in the
+  middle round Town Hall and lower buildings toward the edge. Main Street (north-south) and Central Avenue (east-west)
+  are boulevards with planted medians; every street has sidewalks, lane lines, crosswalks, street lights and traffic
+  lights. A greenbelt of trees and the Beltway (a ring road) go round downtown. Outside it the suburbs have winding
+  streets and cul-de-sacs, and the airport is at the east end of Central Avenue.
+- **Skyscrapers** (up to 27 floors, all explorable): Metropolis Tower (observation decks and a spire), Gold Bank (a
+  vault full of gold behind an iron door), Grand Hotel (rooftop pool), Sky Tower (round, with a helipad), Sunrise
+  Building, Midnight Tower, Ocean Tower and Park View Apartments, plus mid-size office and apartment blocks with shops
+  at street level. Floors hold offices, apartments, hotel rooms, restaurants, gyms and observation decks.
+- **Getting up:** every building has a stairwell in the middle (it goes all the way to the roof) and a scaffolding
+  "elevator" next to it: stand in it, hold jump to go up, sneak to go down, step off at any floor.
+- **Town buildings:** Town Hall (dome, council chamber, mayor's office), Police (jail cells, police cars), Fire Station
+  (fire trucks, a pole), Hospital (wards, ambulance, rooftop helipad), Post Office, Library, Museum (a T. rex skeleton
+  and gems), School (classrooms, gym, playground, school bus), Grocery Store, Shopping Mall (3 floors of shops and a
+  food court), Movie Theater, Arena, Parking Garage, Gas Station, Central Park, a pocket park, and three rows of small
+  shops (pizza, ice cream, toys, pet shop with spawn eggs, bakery, books, flowers, cafe, clothes, candy, arcade,
+  sports). Shops have a chest of things to take.
+- **Subway:** the Red Line runs under Main Street (7 stations, north end to Lakeside) and the Blue Line under Central
+  Avenue (6 stations, West End to the Airport). Stairs go from the street to a ticket hall and down to the platforms.
+  Every platform has a chest of minecarts. To ride: put a cart on the track at the end of the line, get in and press
+  the button on the platform beside it; it runs to the other end. Sneak (or the leave button) to get off at a station
+  on the way. Red and Blue meet at Central (a passage joins their ticket halls).
+- **Airport:** runway, taxiway, control tower (scaffolding up the middle), a hangar with a plane, and a 2-floor
+  terminal (check-in, cafe, gates, toy shop). Walk along a jet bridge from the upper floor into one of three planes.
+- **Suburbs:** about 270 furnished houses (1 or 2 floors, garages with cars, back yards with pools, trampolines,
+  swings, gardens or dog houses), and three parks: Maple Park (soccer field, pond, playground), Lakeside Park (lake,
+  beach, pier) and Sunset Park (baseball field, skate ramps, playground).
+- Start in Town Hall plaza; the chest there has minecarts, an elytra and rockets, a map and a spyglass.
+- Survival, Peaceful, no fall damage, keep inventory, no fire spread. (Switch to Creative in the world settings to fly.)
+- `tests/metropolis_world_test.py` checks every block state against Mojang's block list, and walks from every
+  building's front door to every floor and the roof, from the street to both platforms of every station, along the jet
+  bridges into the planes, and into every house and up its stairs.
+
 ### Toy Box
 
 - **Toy Box** given on first join: tap it to pick any toy. Toys are also in the Toy Store in Blaze Town.
