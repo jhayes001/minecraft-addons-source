@@ -424,6 +424,63 @@ function giveLucky(pl, npc) {
   return true;
 }
 
+// ---------------------------------------------------------------- ores
+// The world was built with plain stone underground. As you explore, each chunk near you gets ore veins put into its
+// stone (only stone, so tunnels and builds are left alone), once, and always the same for the same chunk.
+// Like normal Minecraft: coal, iron and copper everywhere; gold, lapis and redstone lower down; diamonds and
+// emeralds deepest.
+const ORES = [   // [ore, highest y, weight, vein size min, max]
+  ["coal", 30, 6, 4, 9], ["iron", 30, 5, 3, 7], ["copper", 30, 3, 4, 8], ["gold", 0, 2, 3, 6],
+  ["lapis", 5, 1.5, 3, 6], ["redstone", -10, 2, 3, 7], ["diamond", -35, 1.3, 1, 4], ["emerald", 10, 0.3, 1, 2]];
+const ORE_TOP = WORLD.ground - 5, ORE_BOTTOM = -62, VEINS_PER_CHUNK = 14;
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function oreChunk(cx, cz) {
+  const key = `bw:ore:${cx},${cz}`;
+  if (getProp(key, false)) return true;
+  const test = block([cx * 16 + 8, ORE_BOTTOM + 2, cz * 16 + 8]);
+  if (!test) return false;                       // not loaded yet
+  const r = rng((cx * 73856093) ^ (cz * 19349663) ^ 0x5eed);
+  let placed = 0;
+  for (let v = 0; v < VEINS_PER_CHUNK; v++) {
+    let x = cx * 16 + Math.floor(r() * 16), z = cz * 16 + Math.floor(r() * 16);
+    let y = ORE_BOTTOM + Math.floor(r() * (ORE_TOP - ORE_BOTTOM));
+    const ok = ORES.filter((o) => y <= o[1]);
+    let roll = r() * ok.reduce((s, o) => s + o[2], 0), ore = ok[0];
+    for (const o of ok) { roll -= o[2]; if (roll <= 0) { ore = o; break; } }
+    const n = ore[3] + Math.floor(r() * (ore[4] - ore[3] + 1));
+    for (let k = 0; k < n; k++) {
+      const b = block([x, y, z]);
+      if (b?.typeId === "minecraft:stone") { setBlock([x, y, z], `minecraft:${ore[0]}_ore`); placed++; }
+      x += Math.floor(r() * 3) - 1; y += Math.floor(r() * 3) - 1; z += Math.floor(r() * 3) - 1;
+      y = Math.max(ORE_BOTTOM, Math.min(ORE_TOP, y));
+    }
+  }
+  setProp(key, true);
+  return placed >= 0;
+}
+const oreQueue = [];
+system.runInterval(() => {
+  if (!oreQueue.length) {
+    const want = new Set();
+    for (const pl of players()) {
+      const pcx = Math.floor(pl.location.x / 16), pcz = Math.floor(pl.location.z / 16);
+      for (let a = -3; a <= 3; a++) for (let c = -3; c <= 3; c++) {
+        const k = `${pcx + a},${pcz + c}`;
+        if (!getProp(`bw:ore:${k}`, false)) want.add(k);
+      }
+    }
+    for (const k of want) oreQueue.push(k.split(",").map(Number));
+    const me = players()[0]?.location ?? { x: 0, z: 0 };
+    const dist = (p) => Math.hypot(p[0] * 16 + 8 - me.x, p[1] * 16 + 8 - me.z);
+    oreQueue.sort((p, q) => dist(p) - dist(q));          // nearest first
+  }
+  const next = oreQueue.shift();
+  if (next) oreChunk(next[0], next[1]);
+}, 3);
+
 // ---------------------------------------------------------------- testing commands
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   const pl = ev.sourceEntity;
@@ -434,4 +491,4 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
 });
 
 // for the tests
-export const _test = { solve, unsolve, isSolved, openLucky, visit, secretFor, giveLucky, LUCK };
+export const _test = { solve, unsolve, isSolved, openLucky, visit, secretFor, giveLucky, LUCK, oreChunk };

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 NS = uuid.UUID("6b7f4d0e-3a59-4a4a-9b7e-2f1f6c0a9d11")
 def uid(name): return str(uuid.uuid5(NS, name))
-VERSION = [1, 0, 0]
+VERSION = [1, 1, 0]
 
 def save_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)

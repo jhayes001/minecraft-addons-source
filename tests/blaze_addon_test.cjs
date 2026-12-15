@@ -176,5 +176,24 @@ check(!inTown, "no surprise visits in town (they live there)");
 api.fire("scriptEvent", { id: "blaze:visit", sourceEntity: pl });
 check(api.entities.some((e) => e.typeId.startsWith("blaze:")), "/scriptevent blaze:visit brings one right away");
 
+console.log("Ores");
+api.setGroundType("minecraft:stone");
+for (const e of [...api.entities]) e.remove();
+pl.location = { x: 1000.5, y: 20, z: 1000.5 };
+api.run(3 * 60);
+const ores = [...api.blocks.entries()].filter(([, t]) => t.endsWith("_ore"));
+const kinds = new Set(ores.map(([, t]) => t));
+check(ores.length > 300, `ore veins appear in the stone around you (${ores.length} ore blocks)`);
+check(["coal", "iron", "copper"].every((k) => kinds.has(`minecraft:${k}_ore`)), "coal, iron and copper");
+check(ores.every(([k, t]) => { const y = +k.split(",")[1]; return y <= WORLD.ground - 4 && y >= -63; }), "only underground, below the surface");
+const deep = ores.filter(([, t]) => t === "minecraft:diamond_ore").map(([k]) => +k.split(",")[1]);
+check(deep.every((y) => y <= -34), "diamonds only deep down");
+check(api.dyn.get("bw:ore:62,62") === true, "each chunk is done once");
+api.blocks.set(api.K(62 * 16 + 5, 10, 62 * 16 + 5), "minecraft:oak_planks");
+const before = api.blocks.size;
+api.run(60);
+check(api.blocks.size === before, "chunks already done aren't touched again (so mined tunnels stay as they are)");
+api.setGroundType("minecraft:grass_block");
+
 check(!pl.titles, "no big titles");
 done();

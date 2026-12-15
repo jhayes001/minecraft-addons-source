@@ -12,8 +12,8 @@ function makeFake() {
   const dyn = new Map();
   const blocks = new Map(), states = new Map();
   const K = (x, y, z) => `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`;
-  let ground = 63;                       // solid at y <= ground
-  const typeAt = (x, y, z) => blocks.get(K(x, y, z)) ?? (Math.floor(y) <= ground ? "minecraft:grass_block" : "minecraft:air");
+  let ground = 63, groundType = "minecraft:grass_block";      // solid at y <= ground
+  const typeAt = (x, y, z) => blocks.get(K(x, y, z)) ?? (Math.floor(y) <= ground ? groundType : "minecraft:air");
   const sounds = [], particles = [], items = [], entities = [];
   const system = {
     get currentTick() { return tick; },
@@ -130,7 +130,7 @@ function makeFake() {
     }
   }
   return { world, system, ItemStack, ActionFormData, dim, blocks, states, K, typeAt, block, makePlayer, players, entities, sounds,
-    particles, items, fire, run, formAnswers, forms, dyn, setDay: (d) => (day = d), setGround: (g) => (ground = g), get tick() { return tick; } };
+    particles, items, fire, run, formAnswers, forms, dyn, setDay: (d) => (day = d), setGround: (g) => (ground = g), setGroundType: (t) => (groundType = t), get tick() { return tick; } };
 }
 
 function load(scriptPath, prelude = "") {
