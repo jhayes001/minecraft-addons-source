@@ -1,0 +1,134 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.gloom_imp.walk": {
+   "loop": true,
+   "anim_time_update": "query.anim_time + query.delta_time * math.max(query.modified_move_speed, 0.1) * 2.5",
+   "bones": {
+    "leg_l": {
+     "rotation": [
+      "math.cos(query.anim_time * 480) * 35",
+      0,
+      0
+     ]
+    },
+    "leg_r": {
+     "rotation": [
+      "-math.cos(query.anim_time * 480) * 35",
+      0,
+      0
+     ]
+    },
+    "arm_l": {
+     "rotation": [
+      "-math.cos(query.anim_time * 480) * 30",
+      0,
+      -8
+     ]
+    },
+    "arm_r": {
+     "rotation": [
+      "math.cos(query.anim_time * 480) * 30",
+      0,
+      8
+     ]
+    },
+    "tail": {
+     "rotation": [
+      0,
+      "math.sin(query.anim_time * 480) * 20",
+      0
+     ]
+    }
+   }
+  },
+  "animation.gloom_imp.flap": {
+   "loop": true,
+   "bones": {
+    "wing_l": {
+     "rotation": [
+      0,
+      "-20 - math.sin(query.life_time * 720) * 25",
+      0
+     ]
+    },
+    "wing_r": {
+     "rotation": [
+      0,
+      "20 + math.sin(query.life_time * 720) * 25",
+      0
+     ]
+    }
+   }
+  },
+  "animation.gloom_imp.attack": {
+   "loop": true,
+   "bones": {
+    "arm_l": {
+     "rotation": [
+      "-100 * math.sin(variable.attack_time * 180)",
+      0,
+      0
+     ]
+    },
+    "arm_r": {
+     "rotation": [
+      "-100 * math.sin(variable.attack_time * 180)",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.gloom_imp.look": {
+   "loop": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "query.target_x_rotation",
+      "query.target_y_rotation",
+      0
+     ]
+    }
+   }
+  },
+  "animation.gloom_bat.fly": {
+   "loop": true,
+   "bones": {
+    "wing_l": {
+     "rotation": [
+      0,
+      0,
+      "math.sin(query.life_time * 900) * 50"
+     ]
+    },
+    "wing_r": {
+     "rotation": [
+      0,
+      0,
+      "-math.sin(query.life_time * 900) * 50"
+     ]
+    },
+    "body": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 300) * 1.2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.light_bolt.fly": {
+   "loop": true,
+   "bones": {
+    "body": {
+     "rotation": [
+      "query.target_x_rotation",
+      "-query.target_y_rotation",
+      "query.life_time * 720"
+     ]
+    }
+   }
+  }
+ }
+}

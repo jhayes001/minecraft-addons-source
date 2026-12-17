@@ -1,0 +1,11 @@
+pack.name=Angel Guard
+item.heaven:angel_sword=Angel Sword
+item.heaven:angel_bow=Angel Bow
+entity.heaven:gloom_imp.name=Gloom Imp
+item.spawn_egg.entity.heaven:gloom_imp.name=Spawn Gloom Imp
+entity.heaven:gloom_bat.name=Gloom Bat
+item.spawn_egg.entity.heaven:gloom_bat.name=Spawn Gloom Bat
+entity.heaven:gloom_king.name=Gloom King
+item.spawn_egg.entity.heaven:gloom_king.name=Spawn Gloom King
+entity.heaven:light_bolt.name=Light Bolt
+item.spawn_egg.entity.heaven:light_bolt.name=Spawn Light Bolt

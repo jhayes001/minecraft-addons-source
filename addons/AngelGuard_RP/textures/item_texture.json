@@ -1,0 +1,12 @@
+{
+ "resource_pack_name": "angel_guard",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "angel_sword": {
+   "textures": "textures/items/angel_sword"
+  },
+  "angel_bow": {
+   "textures": "textures/items/angel_bow"
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "format_version": "1.20.0",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "heaven:light_bolt",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "runtime_identifier": "minecraft:snowball"
+  },
+  "components": {
+   "minecraft:collision_box": {
+    "width": 0.3,
+    "height": 0.3
+   },
+   "minecraft:projectile": {
+    "on_hit": {
+     "remove_on_hit": {}
+    },
+    "power": 3.2,
+    "gravity": 0.01,
+    "uncertainty_base": 0,
+    "uncertainty_multiplier": 0,
+    "anchor": 1,
+    "offset": [
+     0,
+     -0.1,
+     0
+    ],
+    "hit_sound": "bow.hit",
+    "should_bounce": false,
+    "inertia": 1,
+    "liquid_inertia": 1
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:conditional_bandwidth_optimization": {
+    "default_values": {
+     "max_optimized_distance": 80,
+     "max_dropped_ticks": 7,
+     "use_motion_prediction_hints": true
+    }
+   },
+   "minecraft:timer": {
+    "time": 4,
+    "looping": false,
+    "time_down_event": {
+     "event": "heaven:fade"
+    }
+   },
+   "minecraft:type_family": {
+    "family": [
+     "light_bolt"
+    ]
+   }
+  },
+  "component_groups": {
+   "heaven:gone": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "heaven:fade": {
+    "add": {
+     "component_groups": [
+      "heaven:gone"
+     ]
+    }
+   }
+  }
+ }
+}

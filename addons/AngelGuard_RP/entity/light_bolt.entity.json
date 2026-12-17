@@ -1,0 +1,28 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "heaven:light_bolt",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/light_bolt"
+   },
+   "geometry": {
+    "default": "geometry.light_bolt"
+   },
+   "render_controllers": [
+    "controller.render.gloom_plain"
+   ],
+   "animations": {
+    "fly": "animation.light_bolt.fly"
+   },
+   "scripts": {
+    "animate": [
+     "fly"
+    ]
+   }
+  }
+ }
+}

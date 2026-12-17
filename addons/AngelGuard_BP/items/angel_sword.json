@@ -1,0 +1,25 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:item": {
+  "description": {
+   "identifier": "heaven:angel_sword",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "angel_sword"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "Angel Sword"
+   },
+   "minecraft:hand_equipped": true,
+   "minecraft:max_stack_size": 1,
+   "minecraft:glint": true,
+   "minecraft:damage": 8
+  }
+ }
+}

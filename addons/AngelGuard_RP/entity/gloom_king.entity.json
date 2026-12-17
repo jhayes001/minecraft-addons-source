@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "heaven:gloom_king",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/gloom_imp"
+   },
+   "geometry": {
+    "default": "geometry.gloom_imp"
+   },
+   "render_controllers": [
+    "controller.render.gloom_imp"
+   ],
+   "animations": {
+    "walk": "animation.gloom_imp.walk",
+    "flap": "animation.gloom_imp.flap",
+    "attack": "animation.gloom_imp.attack",
+    "look": "animation.gloom_imp.look"
+   },
+   "scripts": {
+    "animate": [
+     "walk",
+     "flap",
+     "look",
+     {
+      "attack": "variable.attack_time > 0"
+     }
+    ]
+   },
+   "spawn_egg": {
+    "base_color": "#26183a",
+    "overlay_color": "#f6c438"
+   }
+  }
+ }
+}

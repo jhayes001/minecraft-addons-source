@@ -21,6 +21,7 @@ pack in a world and its resource pack turns on with it.
 | **Star Shield** | 1.5.4 | Make friends with a pop group who secretly fight Grumbles, put on concerts that shield your home, and play Episodes 1 and 2: story adventures with clues, puzzles and bosses. [Details](#star-shield) |
 | **Coaster Wand** | 1.0.0 | Builds a random roller coaster with a lift hill, drops, hills and sometimes a tunnel dive. Sit in a cart and off you go. [Details](#coaster-wand) |
 | **Dino Park** | 1.0.0 | Hatch 8 kinds of dinosaur from eggs, raise them, and ride the big ones (even fly on a pterodactyl). Now and then a T. rex stomps through. [Details](#dino-park) |
+| **Angel Guard** | 1.0.0 | The Angel Sword and Angel Bow, and the Gloom (imps, bats and the Gloom King) who try to invade Heaven. Built into the Heaven world. [Details](#angel-guard) |
 | **Blaze World** | 1.0.0 | Blaze and Ruby, lucky blocks, puzzle gates and the troll trap for Blaze and Ruby's World. [Details](#blaze-and-rubys-world) |
 | **Toy Box** | 1.0.0 | Squishies, pop-its, fidget spinners, hula hoops, jump ropes, yo-yos, kites, balloons, bouncy balls, a foam blaster, an RC car, a skateboard, plushies and trampolines. [Details](#toy-box) |
 
@@ -436,6 +437,19 @@ pack in a world and its resource pack turns on with it.
 
 - **Getting it:** one egg of each kind, 16 wheat, 8 beef and 4 cod given on first join. Each egg is craftable from an egg + a bone + a dye (Triceratops orange, Stegosaurus green, Brachiosaurus light blue, Ankylosaurus brown, Allosaurus red, Parasaurolophus cyan, Velociraptor purple, Pterodactyl yellow). Eggs are also in the creative inventory.
 - Testing (cheats on): `/scriptevent dino:trex` brings the T. rex now; `/scriptevent dino:grow` grows up every baby near you.
+
+### Angel Guard
+
+*Jeff's idea for Havana, for the Heaven world. Models, textures and pack files are made by `tools/make_angel_guard.py`; `scripts/heaven_data.js` comes from `tools/make_heaven_world.py`.*
+
+- **Angel Sword** and **Angel Bow** given on first join (slots 1 and 2). The sword is a strong sword; hold use for a ring of holy light that hurts and pushes back nearby Gloom. The bow shoots bolts of golden light, no arrows needed; light only ever hurts the Gloom. Both craftable: diamond sword (or bow) + gold block + feather.
+- **The Gloom:** Gloom Imps (small purple imps with horns, bat wings and glowing eyes), Gloom Bats (fly and swoop), and the giant crowned **Gloom King** (boss bar). They drop gold nuggets (the King: gold, a golden apple and diamonds).
+- **Invasions:** about a minute after you arrive in Heaven, and then two and a half minutes after each wave is beaten, a dark portal swirls open 12-26 blocks from someone and a wave climbs through ("The Gloom are coming!" above the hotbar, and a horn). Waves grow a little; bats from wave 2; the Gloom King every fourth wave. Beat them all and Heaven sparkles ("Heaven is safe!"). Ring the bell on top of the Watchtower to call a wave right away. If everyone leaves Heaven, the Gloom fade away.
+- **Falling off Heaven:** feathers catch you and put you back where you last stood (or at your last parkour checkpoint). Not when you're gliding with wings, so you can glide down to Earth.
+- **Light beams:** stand still on a beam pad for a moment (golden sparkles build up) to ride the light: the beacon on Earth and the golden glass in the plaza go between Earth and Heaven; the one on top of Halo Climb brings you back down.
+- **Parkour:** gold pressure plates are the start and checkpoints (a chime); reaching the finish says "You did it!".
+- Dad's switches (cheats on): `/scriptevent heaven:invasions off`, `on`, or `now`.
+- As a separate .mcaddon in another world you get the sword and bow; invasions and the rest only happen in Heaven.
 
 ## Building the .mcaddon files
 
@@ -895,6 +909,9 @@ note above the hotbar instead).
 
 ## Changelog
 
+**Angel Guard**
+- 1.0.0: first version: Angel Sword (holy light), Angel Bow (light bolts), Gloom Imps, Gloom Bats and the Gloom King, invasion waves, falling-catch, light beams and parkour checkpoints for the Heaven world.
+
 **Metropolis People**
 - 1.0.0: first version: about 1,280 people round the city in about 50 outfits; tap to say hi; presents once a day.
 
@@ -1047,6 +1064,37 @@ The Blaze World and Toy Box add-ons come inside the world.
 - Survival, Peaceful, no fall damage, keep inventory, no fire spread.
 - Testing (cheats on): `/scriptevent blaze:visit`, `/scriptevent blaze:solve`, `/scriptevent blaze:reset`,
   `/scriptevent blaze:lucky <name>`.
+
+### Heaven
+
+A pre-built world (`Heaven.mcworld`, made by `tools/make_heaven_world.py`): a white-and-gold heaven on the clouds,
+high above a grassy Earth (Heaven's ground is at y 152, Earth's at y 35). The Angel Guard add-on comes inside the world.
+
+- **Start** just inside the **Pearly Gates** in the Welcome Plaza: a fountain, a giant golden halo floating overhead,
+  and two chests (Halo, Angel Robe, Cloud Slippers, a spare sword and bow; snacks).
+- **Golden Avenue** (solid gold, lamp posts and angel statues) runs north to the **Throne Castle**: quartz walls,
+  round towers with gold roofs, a courtyard with fountains and blossom trees, and the Great Throne Room (golden
+  pillars, chandeliers, a three-step dais, a giant golden throne and two smaller ones in front of a golden sun).
+  A ladder in the corner climbs to the roof and the Great Tower (royal treasure chest).
+- **Crystal Palace** (north-east): glass walls, a glass-and-gold dome, a pool with a crystal bridge, the Crystal Throne.
+- **Rainbow Way**, the gold-lined cross street: east over the **Rainbow Bridge** to the **Garden Island** (grass,
+  flowers, blossom trees, a pond, a gazebo, the Tree of Light, a winged horse statue); west to the **Angel Training
+  Grounds** (hurdles, a balance beam and stepping posts over cloud pits, a ladder wall, a slime "bouncy cloud" field,
+  a cloud maze, a prize chest and bell at the finish).
+- **Golden City:** 8 white-and-gold houses on a gold-lined lane, each with a bed upstairs and a treat chest.
+- **Sculptures:** angel statues with trumpets and halos, a giant golden harp, a winged horse, doves on the gate posts,
+  a music pavilion with note blocks and a jukebox.
+- **Parkour:** *Cloud Hop* (easy: 3x3 cloud pads, never more than 2 blocks of air; out through the gates and west;
+  prize: Angel Wings, rockets) and *Halo Climb* (harder: gold pads spiralling round a tall pillar up to a golden halo;
+  prize chest and a light beam back down). Gold plates are checkpoints.
+- **The Watchtower** on the west edge looks out at **Gloom Isle**, the dark storm cloud the Gloom come from (a dark
+  spire and a portal ring); a broken bridge reaches toward it. Its bell calls an invasion.
+- **Earth:** flat grass with woods, ponds and flowers, in Heaven's shadow. A beacon shines straight up through Heaven;
+  stand on it to ride the light up.
+- Survival, Easy (so the Gloom can come; no other monsters spawn), keep inventory, no fall damage, no PvP, always midday.
+- `tests/heaven_world_test.py` checks every block state against Mojang's block list, the block entities, the spawn,
+  the beams, every parkour jump, and walks from the spawn to everything. `tests/angel_guard_test.cjs` runs the script
+  in a fake world.
 
 ### Metropolis
 

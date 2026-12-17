@@ -15,6 +15,7 @@ function makeFake() {
   let ground = 63;                       // solid at y <= ground
   const typeAt = (x, y, z) => blocks.get(K(x, y, z)) ?? (Math.floor(y) <= ground ? "minecraft:grass_block" : "minecraft:air");
   const sounds = [], particles = [], items = [], entities = [];
+  const familiesOf = {};                 // entity type -> families, for getEntities({ families })
   const system = {
     get currentTick() { return tick; },
     runInterval: (fn, n) => { const id = nextId++; timers.push({ id, fn, every: n || 1, at: tick + (n || 1) }); return id; },
@@ -41,6 +42,8 @@ function makeFake() {
       teleport(p, o) { this.location = { ...p }; this.lastTeleport = o; },
       triggerEvent(ev) { this.events.push(ev); },
       isValid() { return this.valid; },
+      applyDamage(n) { this.damage = (this.damage ?? 0) + n; return true; },
+      applyKnockback() { this.knocked = (this.knocked ?? 0) + 1; },
       remove() { this.valid = false; const i = entities.indexOf(this); if (i >= 0) entities.splice(i, 1); },
       getDynamicProperty(k) { return this.props.get(k); },
       setDynamicProperty(k, v) { this.props.set(k, v); },
@@ -61,7 +64,7 @@ function makeFake() {
     spawnEntity(type, loc) { const e = makeEntity(type.split("<")[0], loc); entities.push(e); return e; },
     getEntities(q = {}) {
       return entities.filter((e) => e.valid && (!q.type || e.typeId === q.type)
-        && (!q.families || q.families.some((f) => (f === "toy_fx" && ["toy:hoop", "toy:rope", "toy:yoyo", "toy:kite", "toy:balloon"].includes(e.typeId))))
+        && (!q.families || q.families.some((f) => (familiesOf[e.typeId] ?? []).includes(f) || (f === "toy_fx" && ["toy:hoop", "toy:rope", "toy:yoyo", "toy:kite", "toy:balloon"].includes(e.typeId))))
         && (!q.location || Math.hypot(e.location.x - q.location.x, e.location.y - q.location.y, e.location.z - q.location.z) <= q.maxDistance));
     },
     spawnParticle(id, loc) { particles.push({ id, loc, tick }); },
@@ -82,6 +85,7 @@ function makeFake() {
       slots, effects: [], bars: [], messages: [], props: new Map(), knock: [], vel: { x: 0, y: 0, z: 0 }, isOnGround: true, valid: true,
       view: { x: 0, y: -0.3, z: 1 }, lookAt: null, mode: "survival",
       isValid() { return this.valid; },
+      teleport(l) { this.location = { ...l }; this.teleports = (this.teleports ?? 0) + 1; },
       getComponent: (c) => (c === "minecraft:inventory" ? { container } : undefined),
       getViewDirection() { return this.view; },
       getHeadLocation() { return { x: this.location.x, y: this.location.y + 1.6, z: this.location.z }; },
@@ -106,7 +110,9 @@ function makeFake() {
     setDynamicProperty: (k, v) => dyn.set(k, v),
     getDay: () => day,
     afterEvents: { buttonPush: sub("buttonPush"), leverAction: sub("leverAction"), pressurePlatePush: sub("plate"),
-      playerBreakBlock: sub("break"), itemUse: sub("itemUse"), playerSpawn: sub("spawn") },
+      playerBreakBlock: sub("break"), itemUse: sub("itemUse"), playerSpawn: sub("spawn"),
+      projectileHitEntity: sub("projectileHitEntity"), entityHitEntity: sub("entityHitEntity"), entityDie: sub("entityDie"),
+      playerInteractWithBlock: sub("playerInteractWithBlock") },
     beforeEvents: { playerInteractWithEntity: sub("interact") },
   };
   const formAnswers = [];
@@ -130,7 +136,7 @@ function makeFake() {
     }
   }
   return { world, system, ItemStack, ActionFormData, dim, blocks, states, K, typeAt, block, makePlayer, players, entities, sounds,
-    particles, items, fire, run, formAnswers, forms, dyn, setDay: (d) => (day = d), setGround: (g) => (ground = g), get tick() { return tick; } };
+    particles, items, fire, run, familiesOf, formAnswers, forms, dyn, setDay: (d) => (day = d), setGround: (g) => (ground = g), get tick() { return tick; } };
 }
 
 function load(scriptPath, prelude = "") {

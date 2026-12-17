@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "heaven:gloom_bat",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/gloom_bat"
+   },
+   "geometry": {
+    "default": "geometry.gloom_bat"
+   },
+   "render_controllers": [
+    "controller.render.gloom_plain"
+   ],
+   "animations": {
+    "fly": "animation.gloom_bat.fly"
+   },
+   "scripts": {
+    "animate": [
+     "fly"
+    ]
+   },
+   "spawn_egg": {
+    "base_color": "#2c1e3e",
+    "overlay_color": "#5a4078"
+   }
+  }
+ }
+}

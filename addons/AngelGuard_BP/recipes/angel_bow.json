@@ -1,0 +1,30 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "heaven:angel_bow_recipe"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:bow"
+   },
+   {
+    "item": "minecraft:gold_block"
+   },
+   {
+    "item": "minecraft:feather"
+   }
+  ],
+  "unlock": [
+   {
+    "item": "minecraft:bow"
+   }
+  ],
+  "result": {
+   "item": "heaven:angel_bow"
+  }
+ }
+}
