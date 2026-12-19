@@ -1,0 +1,74 @@
+{
+  "individual_event_sounds": {
+    "events": {}
+  },
+  "entity_sounds": {
+    "entities": {
+      "villager_v2": {
+        "volume": 1.0,
+        "pitch": [
+          1.45,
+          1.75
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.villager.idle",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "hurt": {
+            "sound": "mob.villager.hit",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "death": {
+            "sound": "mob.villager.death",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "haggle": {
+            "sound": "mob.villager.haggle",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "haggle.yes": {
+            "sound": "mob.villager.yes",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "haggle.no": {
+            "sound": "mob.villager.no",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "haggle.idle": {
+            "sound": "mob.villager.idle",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          },
+          "celebrate": {
+            "sound": "mob.villager.yes",
+            "pitch": [
+              1.45,
+              1.75
+            ]
+          }
+        }
+      }
+    }
+  }
+}

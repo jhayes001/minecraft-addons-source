@@ -1,0 +1,81 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.lumpkin": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.grape",
+            "Texture.teal",
+            "Texture.tangerine",
+            "Texture.lime",
+            "Texture.bubblegum",
+            "Texture.sky"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[math.mod(math.abs(query.skin_id), 6)]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "hat_farmer": "query.variant == 1"
+        },
+        {
+          "hat_fisherman": "query.variant == 2"
+        },
+        {
+          "hat_shepherd": "query.variant == 3"
+        },
+        {
+          "hat_fletcher": "query.variant == 4"
+        },
+        {
+          "hat_librarian": "query.variant == 5"
+        },
+        {
+          "hat_cartographer": "query.variant == 6"
+        },
+        {
+          "hat_cleric": "query.variant == 7"
+        },
+        {
+          "hat_armorer": "query.variant == 8"
+        },
+        {
+          "hat_weaponsmith": "query.variant == 9"
+        },
+        {
+          "hat_toolsmith": "query.variant == 10"
+        },
+        {
+          "hat_butcher": "query.variant == 11"
+        },
+        {
+          "hat_leatherworker": "query.variant == 12"
+        },
+        {
+          "hat_mason": "query.variant == 13"
+        },
+        {
+          "hat_nitwit": "query.variant == 14"
+        },
+        {
+          "propeller": "query.variant == 14"
+        },
+        {
+          "tuft": "query.variant == 0 || query.variant == 4 || query.variant == 5 || query.variant == 9 || query.variant == 10"
+        }
+      ]
+    }
+  }
+}

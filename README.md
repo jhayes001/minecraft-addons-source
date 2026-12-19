@@ -21,6 +21,7 @@ pack in a world and its resource pack turns on with it.
 | **Star Shield** | 1.5.4 | Make friends with a pop group who secretly fight Grumbles, put on concerts that shield your home, and play Episodes 1 and 2: story adventures with clues, puzzles and bosses. [Details](#star-shield) |
 | **Coaster Wand** | 1.0.0 | Builds a random roller coaster with a lift hill, drops, hills and sometimes a tunnel dive. Sit in a cart and off you go. [Details](#coaster-wand) |
 | **Dino Park** | 1.0.0 | Hatch 8 kinds of dinosaur from eggs, raise them, and ride the big ones (even fly on a pterodactyl). Now and then a T. rex stomps through. [Details](#dino-park) |
+| **Lumpkins** | 1.0.0 | Every villager becomes a Lumpkin: a lumpy, fuzzy, goofy little monster with a hat for its job. Trading works the same. [Details](#lumpkins) |
 
 ## What each add-on does
 
@@ -434,6 +435,17 @@ pack in a world and its resource pack turns on with it.
 
 - **Getting it:** one egg of each kind, 16 wheat, 8 beef and 4 cod given on first join. Each egg is craftable from an egg + a bone + a dye (Triceratops orange, Stegosaurus green, Brachiosaurus light blue, Ankylosaurus brown, Allosaurus red, Parasaurolophus cyan, Velociraptor purple, Pterodactyl yellow). Eggs are also in the creative inventory.
 - Testing (cheats on): `/scriptevent dino:trex` brings the T. rex now; `/scriptevent dino:grow` grows up every baby near you.
+
+### Lumpkins
+
+*Jeff's idea for Havana (goofy plush monsters, like the toys). The model, textures and animations are made by `tools/make_lumpkins.py addons/Lumpkins_RP [preview.png]`; check with `python3 tests/lumpkins_check.py addons/Lumpkins_BP addons/Lumpkins_RP`.*
+
+- Every villager looks like a **Lumpkin**: a round fuzzy lump on stubby feet, with dangly arms, one big googly eye and one little one, a lopsided grin with two buck teeth, a squishy nose, floppy ears and a tuft of hair.
+- **6 fur colors** (grape with spots, teal with stripes, tangerine, lime, bubblegum, sky), picked by the villager's skin.
+- **A hat for each job,** so you can still tell who sells what: farmer straw hat, fisherman bucket hat, shepherd woolly hat, fletcher feather headband, librarian glasses, cartographer explorer helmet, cleric wizard hat, armorer helmet, weaponsmith bandana and eye patch, toolsmith goggles, butcher chef hat, leatherworker cowboy hat, mason flat cap, nitwit propeller beanie (it spins). Villagers without a job have no hat.
+- They waddle, squish as they breathe, blink (each eye a moment apart), turn to look at you, and cheer with their arms up after a raid. Their voices are higher and squeakier.
+- Only the look and sound change: trading, jobs, beds, breeding and raids are normal villager behavior. Pip (Pip's Quests) is a villager too, so Pip becomes a Lumpkin.
+- Turning the add-on off brings the normal villagers back.
 
 ## Building the .mcaddon files
 
@@ -892,6 +904,9 @@ note above the hotbar instead).
   rail to check it's a single connected, powered loop.
 
 ## Changelog
+
+**Lumpkins**
+- 1.0.0: first version: villagers become Lumpkins, with 6 fur colors, a hat for each of the 14 jobs, waddle/blink/cheer animations and squeaky voices.
 
 **Dino Park**
 - 1.0.0: first version: 8 dinosaurs from eggs that grow up, riding (two seats on the big plant-eaters), a pterodactyl you can fly, and a T. rex that stomps through every 2-3 days knocking down trees but never builds.
