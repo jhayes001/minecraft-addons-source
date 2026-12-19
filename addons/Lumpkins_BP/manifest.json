@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Lumpkins",
+    "description": "Every villager becomes a Lumpkin: a lumpy, fuzzy, goofy little monster with googly eyes, buck teeth and a hat for its job. Trading works just the same.",
+    "uuid": "e2e208d7-075a-41db-b320-0924bd3d3fac",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "b3503252-0f83-4274-a312-7bf304f2088b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "d700daed-6cca-4121-a58f-968000975bd8",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

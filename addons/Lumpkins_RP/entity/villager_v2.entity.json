@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "minecraft:villager_v2",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "grape": "textures/entity/lumpkin/lumpkin_grape",
+        "teal": "textures/entity/lumpkin/lumpkin_teal",
+        "tangerine": "textures/entity/lumpkin/lumpkin_tangerine",
+        "lime": "textures/entity/lumpkin/lumpkin_lime",
+        "bubblegum": "textures/entity/lumpkin/lumpkin_bubblegum",
+        "sky": "textures/entity/lumpkin/lumpkin_sky"
+      },
+      "geometry": {
+        "default": "geometry.lumpkin"
+      },
+      "animations": {
+        "walk": "animation.lumpkin.walk",
+        "idle": "animation.lumpkin.idle",
+        "look_at_target": "animation.lumpkin.look_at_target",
+        "blink": "animation.lumpkin.blink",
+        "propeller": "animation.lumpkin.propeller",
+        "celebrate": "animation.lumpkin.celebrate"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "idle",
+          "look_at_target",
+          "blink",
+          "propeller",
+          {
+            "celebrate": "query.is_celebrating"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.lumpkin"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a5cd6",
+        "overlay_color": "#fff6dc"
+      }
+    }
+  }
+}
