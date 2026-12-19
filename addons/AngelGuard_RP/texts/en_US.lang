@@ -1,6 +1,9 @@
 pack.name=Angel Guard
 item.heaven:angel_sword=Angel Sword
 item.heaven:angel_bow=Angel Bow
+item.heaven:halo=Halo
+item.heaven:angel_robe=Angel Robe
+item.heaven:angel_sandals=Golden Sandals
 entity.heaven:gloom_imp.name=Gloom Imp
 item.spawn_egg.entity.heaven:gloom_imp.name=Spawn Gloom Imp
 entity.heaven:gloom_bat.name=Gloom Bat

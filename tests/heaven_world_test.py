@@ -6,7 +6,7 @@ Watchtower bell, both parkour starts). Also writes the script data file.
 Usage: python3 tests/heaven_world_test.py [path/to/mojang-blocks.json]
 (mojang-blocks.json comes from Mojang/bedrock-samples, metadata/vanilladata_modules)
 """
-import json, os, sys
+import json, math, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -108,6 +108,52 @@ def main():
         on = all(int(w.get(*p)) in plate and w.get(p[0], p[1] - 1, p[2]) not in mt.PASS for p in spots)
         check(on, f"{c.name}: gold plates on start, {len(c.checkpoints)} checkpoints and finish")
     hop = w.courses[1]
+    # head room: nothing solid over a pad (3 blocks) or over the gap you jump across (4 blocks, for the jump's arc)
+    solid = lambda x, y, z: w.get(x, y, z) not in mt.PASS
+    blocked = []
+    for c in w.courses:
+        if c.name == "Training Grounds":
+            continue
+        for a, b in zip(c.pads, c.pads[1:]):
+            top = max(a[2], b[2])
+            xs = range(min(a[0], b[0]), max(a[0] + a[3], b[0] + b[3]))
+            zs = range(min(a[1], b[1]), max(a[1] + a[3], b[1] + b[3]))
+            for (px, pz, py, sz) in (a, b):
+                for x in range(px, px + sz):
+                    for z in range(pz, pz + sz):
+                        for y in range(py + 1, py + 4):
+                            if solid(x, y, z):
+                                blocked.append((c.name, (x, y + hw.Y_OFF, z)))
+            # the strip straight between the pads' centres
+            ax, az = a[0] + a[3] / 2, a[1] + a[3] / 2
+            bx, bz = b[0] + b[3] / 2, b[1] + b[3] / 2
+            for t in [k / 12 for k in range(13)]:
+                x, z = int(math.floor(ax + (bx - ax) * t)), int(math.floor(az + (bz - az) * t))
+                for y in range(top + 1, top + 5):
+                    if solid(x, y, z) and not any(px <= x < px + sz and pz <= z < pz + sz and y <= py for (px, pz, py, sz) in (a, b)):
+                        blocked.append((c.name, (x, y + hw.Y_OFF, z)))
+    check(not blocked, "nothing in the way of any parkour jump (head room over pads and gaps)" + (f": {sorted(set(blocked))[:6]}" if blocked else ""))
+
+    print("Flight School")
+    for f in w.flights:
+        d0 = f["deck"]
+        pts = [(d0[0], d0[1] + 1.5, d0[2])] + list(f["rings"])
+        bad, ratios = [], []
+        for a, b in zip(pts, pts[1:]):
+            L = math.hypot(b[0] - a[0], b[2] - a[2])
+            drop = a[1] - b[1]
+            ratios.append(L / max(drop, 0.1))
+            for k in range(1, 40):
+                t = k / 40
+                x, y, z = (a[i] + (b[i] - a[i]) * t for i in range(3))
+                for dx, dy, dz in ((0, 0, 0), (0, 1, 0)):
+                    if solid(int(math.floor(x + 0.5)) + dx, int(math.floor(y)) + dy, int(math.floor(z + 0.5)) + dz):
+                        bad.append((int(x), int(y) + hw.Y_OFF, int(z)))
+        check(not bad, f"{f['name']}: {len(f['rings'])} rings, the flight line from the deck through every ring is clear" + (f": {bad[:4]}" if bad else ""))
+        check(min(ratios[1:]) >= 5 and ratios[0] >= 3, f"{f['name']}: a short drop off the deck to the first ring "
+              f"({ratios[0]:.1f} forward per block down), then a gentle glide, 5+ (lowest {min(ratios[1:]):.1f})")
+        lx, ly, lz = f["landing"]
+        check(w.get(lx, ly - 1, lz) not in mt.PASS and w.get(lx, ly, lz) in mt.PASS, f"{f['name']}: a landing spot at the end")
 
     print("Walking round Heaven from the spawn")
     targets = {
@@ -116,8 +162,12 @@ def main():
         "a house upstairs": (40, hw.HY + 5, 45), "Training start": w.courses[0].start, "Training finish": w.courses[0].finish,
         "Watchtower bell": (w.bell[0], w.bell[1] - 1, w.bell[2] - 1), "Cloud Hop start": hop.start,
         "Halo Climb start": w.courses[2].start, "music pavilion": (50, hw.HY + 1, 84),
+        "Hall of Angels": (0, hw.HY, -200), "Sunrise Throne": (0, hw.HY + 2, -289 + 1), "Sunrise dome treasure": (2, hw.HY + 25, -275),
+        "Flight School beam pads": (hw.TOWER[0] - 2, hw.HY, hw.TOWER[1] + 8), "Flight School top (ladder)": (hw.TOWER[0] - 8, hw.HY + 44, hw.TOWER[1]),
+        "practice landing": (-58, hw.HY, hw.TOWER[1]), "stables": (70, hw.HY, -226), "observatory": (116, hw.HY, -266),
+        "village house upstairs": (142, hw.HY + 5, 121), "Golden Arena floor": (190, hw.HY, 192), "village fountain": (140, hw.HY, 146),
     }
-    lo, hi = (-130, hw.SURF - 6, -112), (215, hw.HY + 30, 112)
+    lo, hi = (-150, hw.SURF - 6, -330), (260, hw.HY + 48, 240)
     start = (hw.SPAWN[0], hw.SPAWN[1], hw.SPAWN[2])
     res = reach(w, lo, hi, start, list(targets.values()))
     for (k, p), ok in zip(targets.items(), res):

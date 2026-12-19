@@ -16,9 +16,10 @@ for (const t of ["heaven:gloom_imp", "heaven:gloom_bat", "heaven:gloom_king"]) a
 api.setGround(HEAVEN.floorY - 1);
 
 console.log("The packs have everything");
-for (const f of ["items/angel_sword.json", "items/angel_bow.json", "entities/gloom_imp.json", "entities/gloom_bat.json",
+for (const f of ["items/halo.json", "items/angel_robe.json", "items/angel_sandals.json", "items/angel_sword.json", "items/angel_bow.json", "entities/gloom_imp.json", "entities/gloom_bat.json",
   "entities/gloom_king.json", "entities/light_bolt.json"]) check(fs.existsSync(path.join(base, "AngelGuard_BP", f)), f);
-for (const f of ["textures/items/angel_sword.png", "textures/items/angel_bow.png", "textures/entity/gloom_imp.png",
+for (const f of ["attachables/halo.json", "attachables/angel_robe.json", "attachables/angel_sandals.json",
+  "textures/models/armor/elytra.png", "textures/items/elytra.png", "textures/items/halo.png", "textures/items/angel_sword.png", "textures/items/angel_bow.png", "textures/entity/gloom_imp.png",
   "textures/entity/gloom_bat.png", "textures/entity/light_bolt.png", "particles/glimmer.json", "entity/gloom_king.entity.json"])
   check(fs.existsSync(path.join(base, "AngelGuard_RP", f)), f);
 
@@ -33,6 +34,18 @@ api.fire("spawn", { player: pl, initialSpawn: true });
 api.run(41);
 check(pl.slots.filter((s) => s?.typeId === "heaven:angel_sword").length === 1, "...only once");
 check(pl.messages.length === 1 && !(pl.titles ?? []).length, "one chat line, no big title");
+check(pl.worn.Head?.typeId === "heaven:halo" && pl.worn.Legs?.typeId === "heaven:angel_robe" &&
+  pl.worn.Feet?.typeId === "heaven:angel_sandals" && pl.worn.Chest?.typeId === "minecraft:elytra" && pl.worn.Chest.nameTag === "Angel Wings",
+  "dressed as an angel: halo, robe, golden sandals and Angel Wings");
+pl.worn.Chest.dur.damage = 50;
+api.run(101);
+check(pl.worn.Chest.dur.damage === 0, "Angel Wings never wear out");
+const p2 = api.makePlayer("Dad", sx + 2.5, sy, sz + 0.5);
+p2.worn.Head = { typeId: "minecraft:diamond_helmet" };
+api.fire("spawn", { player: p2, initialSpawn: true });
+api.run(41);
+check(p2.worn.Head.typeId === "minecraft:diamond_helmet" && p2.slots.some((s) => s?.typeId === "heaven:halo"),
+  "already wearing a helmet? the halo goes in your bag instead");
 
 console.log("Angel Bow");
 pl.view = { x: 0, y: 0, z: -1 };
@@ -103,6 +116,24 @@ check(Math.abs(pl.location.x - (hop.checkpoints[1][0] + 0.5)) < 0.01 && Math.abs
 pl.vel = { x: 0, y: 0, z: 0 };
 stand(hop.finish);
 check(pl.bars.some((b) => b.includes("did it")), "reach the finish: a little 'You did it!'");
+
+console.log("Flight School");
+for (const f of HEAVEN.flights) {
+  stand(f.deck);
+  pl.isOnGround = false; pl.isGliding = true;
+  let prev = { x: f.deck[0] + 0.5, y: f.deck[1], z: f.deck[2] + 0.5 };
+  f.rings.forEach((r, k) => {              // glide through each ring (two steps per ring, fast)
+    const miss = k === 2 ? 12 : 0;         // ...but swerve round one
+    for (const t of [0.5, 1]) {
+      pl.location = { x: prev.x + (r[0] + 0.5 - prev.x) * t, y: prev.y + (r[1] - 0.4 - prev.y) * t + miss, z: prev.z + (r[2] + 0.5 - prev.z) * t };
+      api.run(2);
+    }
+    prev = { ...pl.location };
+  });
+  pl.isGliding = false;
+  stand(f.landing);
+  check(pl.bars.some((b) => b.includes(`${f.rings.length - 1} of ${f.rings.length} rings`)), `${f.name}: glide through the rings, land, and hear how many you got`);
+}
 
 console.log("Light beams");
 const up = HEAVEN.beams[0];

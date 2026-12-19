@@ -21,7 +21,7 @@ pack in a world and its resource pack turns on with it.
 | **Star Shield** | 1.5.4 | Make friends with a pop group who secretly fight Grumbles, put on concerts that shield your home, and play Episodes 1 and 2: story adventures with clues, puzzles and bosses. [Details](#star-shield) |
 | **Coaster Wand** | 1.0.0 | Builds a random roller coaster with a lift hill, drops, hills and sometimes a tunnel dive. Sit in a cart and off you go. [Details](#coaster-wand) |
 | **Dino Park** | 1.0.0 | Hatch 8 kinds of dinosaur from eggs, raise them, and ride the big ones (even fly on a pterodactyl). Now and then a T. rex stomps through. [Details](#dino-park) |
-| **Angel Guard** | 1.0.0 | The Angel Sword and Angel Bow, and the Gloom (imps, bats and the Gloom King) who try to invade Heaven. Built into the Heaven world. [Details](#angel-guard) |
+| **Angel Guard** | 1.1.0 | Dresses you as an angel (halo, robe, golden sandals, Angel Wings), the Angel Sword and Angel Bow, and the Gloom (imps, bats and the Gloom King) who try to invade Heaven. Built into the Heaven world. [Details](#angel-guard) |
 | **Blaze World** | 1.0.0 | Blaze and Ruby, lucky blocks, puzzle gates and the troll trap for Blaze and Ruby's World. [Details](#blaze-and-rubys-world) |
 | **Toy Box** | 1.0.0 | Squishies, pop-its, fidget spinners, hula hoops, jump ropes, yo-yos, kites, balloons, bouncy balls, a foam blaster, an RC car, a skateboard, plushies and trampolines. [Details](#toy-box) |
 
@@ -442,6 +442,9 @@ pack in a world and its resource pack turns on with it.
 
 *Jeff's idea for Havana, for the Heaven world. Models, textures and pack files are made by `tools/make_angel_guard.py`; `scripts/heaven_data.js` comes from `tools/make_heaven_world.py`.*
 
+- **Angel outfit**, put on for you on first join: a golden **Halo** floating over your head, a white-and-gold **Angel Robe** (worn in the leggings slot, so the wings fit on the chest), **Golden Sandals**, and **Angel Wings** (an elytra; this pack repaints every elytra as white feathered wings, and the script mends them so they never wear out). Anything you're already wearing stays on and the angel piece goes in your bag. Halo, robe and sandals are craftable: golden helmet / leather leggings / golden boots + gold block + feather.
+- **Flying:** run or jump off something high, then press jump again in the air to spread your wings. Rockets give you a boost.
+- **Flight School rings:** stand on a Flight School deck to start; glide through the golden rings (chime, sparkles); land on the landing spot to see how many you got ("9 of 11 rings!").
 - **Angel Sword** and **Angel Bow** given on first join (slots 1 and 2). The sword is a strong sword; hold use for a ring of holy light that hurts and pushes back nearby Gloom. The bow shoots bolts of golden light, no arrows needed; light only ever hurts the Gloom. Both craftable: diamond sword (or bow) + gold block + feather.
 - **The Gloom:** Gloom Imps (small purple imps with horns, bat wings and glowing eyes), Gloom Bats (fly and swoop), and the giant crowned **Gloom King** (boss bar). They drop gold nuggets (the King: gold, a golden apple and diamonds).
 - **Invasions:** about a minute after you arrive in Heaven, and then two and a half minutes after each wave is beaten, a dark portal swirls open 12-26 blocks from someone and a wave climbs through ("The Gloom are coming!" above the hotbar, and a horn). Waves grow a little; bats from wave 2; the Gloom King every fourth wave. Beat them all and Heaven sparkles ("Heaven is safe!"). Ring the bell on top of the Watchtower to call a wave right away. If everyone leaves Heaven, the Gloom fade away.
@@ -910,6 +913,7 @@ note above the hotbar instead).
 ## Changelog
 
 **Angel Guard**
+- 1.1.0: angel outfit put on at first join (halo, robe, golden sandals, Angel Wings that never wear out; every elytra looks like angel wings); Flight School ring counting.
 - 1.0.0: first version: Angel Sword (holy light), Angel Bow (light bolts), Gloom Imps, Gloom Bats and the Gloom King, invasion waves, falling-catch, light beams and parkour checkpoints for the Heaven world.
 
 **Metropolis People**
@@ -1070,8 +1074,22 @@ The Blaze World and Toy Box add-ons come inside the world.
 A pre-built world (`Heaven.mcworld`, made by `tools/make_heaven_world.py`): a white-and-gold heaven on the clouds,
 high above a grassy Earth (Heaven's ground is at y 152, Earth's at y 35). The Angel Guard add-on comes inside the world.
 
-- **Start** just inside the **Pearly Gates** in the Welcome Plaza: a fountain, a giant golden halo floating overhead,
-  and two chests (Halo, Angel Robe, Cloud Slippers, a spare sword and bow; snacks).
+- **Start** just inside the **Pearly Gates** in the Welcome Plaza, already dressed as an angel: a fountain, a giant
+  golden halo floating overhead, and two chests (a spare halo, robe, sandals, wings, rockets, sword and bow; snacks).
+- **Three cloud continents** (v2): the main one, **Upper Heaven** to the north (over the Golden Stairway bridge from
+  the Throne Castle's new north gate) and the **Angel Village** to the south-east (over the Golden Bridge from the
+  music pavilion), plus the Garden Island, Gloom Isle and the landing cloud. The world is now 704 x 704 blocks.
+- **Upper Heaven:** the **Hall of Angels** (a colonnade of golden arches and angel statues) leads to the
+  **Sunrise Castle**: big orange-and-gold towers, a courtyard of fountains and blossom trees, and the three-tier
+  **Sun Palace** (the Sunrise Throne in front of a rising sun; ladders up each tier to a sun room and a golden dome
+  with the Sunrise Treasure). Also the **Cloud Stables** (winged horse statues, hay, a four-stall stable), the
+  **Observatory** (glass dome and golden telescope), and the **Flight School**.
+- **Flight School:** a tall tower on Upper Heaven's west edge. Two beam pads at its foot: the yellow one takes you to
+  the low deck (Practice: 4 big rings over the meadow, land on the golden target), the gold one to the high deck
+  (Sky Rings: 11 rings looping out over the sky, land on the landing cloud, whose beam brings you back). Rockets in
+  chests on both decks. A ladder inside climbs the whole tower too.
+- **Angel Village:** 16 more white-and-gold houses, a village green with a fountain, and the **Golden Arena**
+  (rings of seats round a gold-ringed floor; a chest of spare weapons) where the Gloom make great battles.
 - **Golden Avenue** (solid gold, lamp posts and angel statues) runs north to the **Throne Castle**: quartz walls,
   round towers with gold roofs, a courtyard with fountains and blossom trees, and the Great Throne Room (golden
   pillars, chandeliers, a three-step dais, a giant golden throne and two smaller ones in front of a golden sun).
@@ -1084,9 +1102,11 @@ high above a grassy Earth (Heaven's ground is at y 152, Earth's at y 35). The An
 - **Golden City:** 8 white-and-gold houses on a gold-lined lane, each with a bed upstairs and a treat chest.
 - **Sculptures:** angel statues with trumpets and halos, a giant golden harp, a winged horse, doves on the gate posts,
   a music pavilion with note blocks and a jukebox.
-- **Parkour:** *Cloud Hop* (easy: 3x3 cloud pads, never more than 2 blocks of air; out through the gates and west;
-  prize: Angel Wings, rockets) and *Halo Climb* (harder: gold pads spiralling round a tall pillar up to a golden halo;
-  prize chest and a light beam back down). Gold plates are checkpoints.
+- **Parkour:** *Cloud Hop* (easy: 3x3 cloud pads; out through the gates and west; prize: wings, rockets) and *Halo
+  Climb* (gold pads spiralling round a tall pillar up to a golden halo; prize chest and a light beam back down). Gold
+  plates are checkpoints. Every jump is made without sprinting: at most 2 blocks of air on the level, 1.5 going one
+  block up, 3 going down; and nothing hangs over a pad or a gap (v2 fixed jumps that were too long or had a block in
+  the way, the stepping posts and the ladders that stopped one block short).
 - **The Watchtower** on the west edge looks out at **Gloom Isle**, the dark storm cloud the Gloom come from (a dark
   spire and a portal ring); a broken bridge reaches toward it. Its bell calls an invasion.
 - **Earth:** flat grass with woods, ponds and flowers, in Heaven's shadow. A beacon shines straight up through Heaven;

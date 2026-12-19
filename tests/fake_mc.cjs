@@ -25,7 +25,8 @@ function makeFake() {
     afterEvents: { scriptEventReceive: sub("scriptEvent") },
   };
   class ItemStack {
-    constructor(typeId, amount = 1) { if (!typeId.includes(":")) throw new Error("bad item " + typeId); this.typeId = typeId; this.amount = amount; }
+    constructor(typeId, amount = 1) { if (!typeId.includes(":")) throw new Error("bad item " + typeId); this.typeId = typeId; this.amount = amount; this.dur = { damage: 0 }; }
+    getComponent(c) { return c === "minecraft:durability" ? this.dur : undefined; }
   }
   function block(x, y, z) {
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
@@ -86,7 +87,10 @@ function makeFake() {
       view: { x: 0, y: -0.3, z: 1 }, lookAt: null, mode: "survival",
       isValid() { return this.valid; },
       teleport(l) { this.location = { ...l }; this.teleports = (this.teleports ?? 0) + 1; },
-      getComponent: (c) => (c === "minecraft:inventory" ? { container } : undefined),
+      getComponent: (c) => (c === "minecraft:inventory" ? { container }
+        : c === "minecraft:equippable" ? { getEquipment: (slot) => p.worn[slot], setEquipment: (slot, it) => { p.worn[slot] = it; return true; } }
+        : undefined),
+      worn: {},
       getViewDirection() { return this.view; },
       getHeadLocation() { return { x: this.location.x, y: this.location.y + 1.6, z: this.location.z }; },
       getRotation() { return { x: 0, y: 0 }; },

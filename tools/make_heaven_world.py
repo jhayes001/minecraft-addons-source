@@ -37,7 +37,7 @@ import make_blaze_world as bw
 from make_floating_world import B, S, I, L, STR, C, nbt
 
 WORLD_NAME = "Heaven"
-pw.X0, pw.X1, pw.Z0, pw.Z1 = -224, 224, -224, 224
+pw.X0, pw.X1, pw.Z0, pw.Z1 = -352, 352, -352, 352
 pw.SX, pw.SZ = pw.X1 - pw.X0, pw.Z1 - pw.Z0
 pw.MAX_Y = 128                        # game y 224
 pw.H = pw.MAX_Y - pw.MIN_Y
@@ -115,12 +115,9 @@ ITEM = pw.item
 def named(n): return pw.named(n)
 def dyed(rgb, name): return pw.dyed(rgb, name)
 
-ANGEL_KIT = [ITEM(0, "golden_helmet", 1, named("Halo")),
-             ITEM(0, "leather_chestplate", 1, dyed(0xFFFFFF, "Angel Robe")),
-             ITEM(0, "leather_leggings", 1, dyed(0xFFF4D6, "Angel Robe Skirt")),
-             ITEM(0, "leather_boots", 1, dyed(0xFFE27A, "Cloud Slippers")),
-             ITEM(0, "heaven:angel_sword", 1), ITEM(0, "heaven:angel_bow", 1),
-             ITEM(0, "golden_helmet", 1, named("Spare Halo"))]
+ANGEL_KIT = [ITEM(0, "heaven:halo", 1), ITEM(0, "heaven:angel_robe", 1), ITEM(0, "heaven:angel_sandals", 1),
+             ITEM(0, "elytra", 1, named("Spare Angel Wings")), ITEM(0, "firework_rocket", 32),
+             ITEM(0, "heaven:angel_sword", 1), ITEM(0, "heaven:angel_bow", 1)]
 SNACKS = [ITEM(0, "cake", 1), ITEM(0, "cookie", 32), ITEM(0, "golden_carrot", 16), ITEM(0, "honey_bottle", 4),
           ITEM(0, "golden_apple", 4), ITEM(0, "sweet_berries", 16)]
 CLOUD_HOP_PRIZE = [ITEM(0, "elytra", 1, named("Angel Wings")), ITEM(0, "firework_rocket", 16),
@@ -150,6 +147,10 @@ class Heaven(pw.World):
         self.beams = []
         self.spots = []
         self.counts = {}
+        self.no_clouds = []           # (x, y, z): keep floating clouds away (parkour pads, rings)
+        self.no_cloud_columns = []    # (x, z): no floating clouds anywhere above or below
+        self.flights = []
+        self.training_posts = []
 
     def clear(self, x0, x1, z0, z1):
         self.keep_clear[max(0, x0 - X0):min(SX, x1 - X0 + 1), max(0, z0 - Z0):min(SZ, z1 - Z0 + 1)] = True
@@ -197,7 +198,7 @@ def build_earth(w):
                     if rng.random() < 0.06:
                         w.set(x, G + 1, z, LILY_PAD)
     trees = 0
-    for _ in range(900):
+    for _ in range(2400):
         x, z = rng.randint(X0 + 4, X1 - 5), rng.randint(Z0 + 4, Z1 - 5)
         if math.hypot(x - BEAM_UP_PAD[0], z - BEAM_UP_PAD[2]) < 14 or w.get(x, G, z) != GRASS:
             continue
@@ -297,12 +298,16 @@ def puff(w, cx, cy, cz, r, mat=WHITE_WOOL):
 def sky_clouds(w):
     rng = w.rng
     n = 0
-    for _ in range(60):
+    for _ in range(150):
         x, z = rng.randint(X0 + 10, X1 - 10), rng.randint(Z0 + 10, Z1 - 10)
         y = rng.choice([rng.randint(HY + 26, HY + 48), rng.randint(HY - 40, HY - 22)])
         if w.main[x - X0, z - Z0] and y > HY:
             continue
         if math.hypot(x - BEAM_UP_PAD[0], z - BEAM_UP_PAD[2]) < 8:
+            continue
+        if any(abs(x - a) < 16 and abs(z - c) < 16 and abs(y - b) < 16 for (a, b, c) in w.no_clouds):
+            continue
+        if any(abs(x - a) < 20 and abs(z - c) < 20 for (a, c) in w.no_cloud_columns):
             continue
         puff(w, x, y, z, rng.uniform(3, 6))
         n += 1
@@ -838,7 +843,7 @@ def watchtower(w):
                 if (x + z) % 2 == 0:
                     w.set(x, top + 1, z, QUARTZ)
     for y in range(HY + 4, top - 2, 5):
-        for (x, z) in ((cx - 3, cz), (cx + 3, cz), (cx, cz - 3)):
+        for (x, z) in ((cx - 3, cz), (cx + 3, cz)):
             w.set(x, y, z, YELLOW_GLASS)
     fill(w, cx - 1, cx + 1, HY, HY + 2, cz + 3, cz + 3, AIR)      # door, south
     for y in range(HY, top + 1):                                  # ladder on the north wall inside
@@ -995,9 +1000,7 @@ def pad(w, x, y, z, size, mat, puffy=True):
             w.set(x + a, y, z + c, mat)
             w.set(x + a, y - 1, z + c, WHITE_WOOL)
             w.fill(x + a, x + a, y + 1, y + 3, z + c, z + c, AIR)
-    if puffy and size >= 3:
-        for a, c in ((-1, 1), (size, 1), (1, -1), (1, size)):
-            w.set(x + a, y - 1, z + c, WHITE_WOOL)
+    w.no_clouds.append((x + size / 2, y, z + size / 2))
 
 
 def course_path(points, spacing):
@@ -1022,16 +1025,24 @@ def gap(a, b):
     return max(gx, gz) if min(gx, gz) == 0 else math.hypot(gx, gz)
 
 
-def gap_ok(a, b, longest=3):
-    """Can you jump from pad a to pad b? Up one block, one less."""
+def gap_ok(a, b, longest=2):
+    """Can you jump from pad a to pad b (without sprinting)? Flat: `longest` blocks of air. One block up: 1.5 at most.
+    Down: one more than flat. Corner-to-corner jumps count their diagonal length."""
     dy = b[2] - a[2]
-    return dy <= 1 and gap(a, b) <= (longest - 1 if dy == 1 else longest)
+    g = gap(a, b)
+    if dy > 1:
+        return False
+    if dy == 1:
+        return g <= 1.5
+    if dy < 0:
+        return g <= longest + 1
+    return g <= longest
 
 
 def pull_together(pads, longest):
     for i in range(1, len(pads)):
         for _ in range(10):
-            if gap_ok(pads[i - 1], pads[i], longest) or gap(pads[i - 1], pads[i]) < 1:
+            if gap_ok(pads[i - 1], pads[i], longest) or gap(pads[i - 1], pads[i]) < 0.5:
                 break
             px, pz, py, s = pads[i]
             qx, qz = pads[i - 1][0] + pads[i - 1][3] / 2 - s / 2, pads[i - 1][1] + pads[i - 1][3] / 2 - s / 2
@@ -1053,7 +1064,7 @@ def cloud_hop(w):
         size = 5 if big else 3 if i % 4 != 2 else 2
         px, pz = int(round(x)) - size // 2, int(round(z)) - size // 2
         pads.append((px, pz, y, size))
-    pull_together(pads, 2)                                        # easy: never more than two blocks of air
+    pull_together(pads, 2)                                        # easy: never more than two blocks of air, one going up
     for i, (px, pz, py, s) in enumerate(pads):
         mat = GOLD if s == 2 else SNOW if i % 2 else WHITE_WOOL
         pad(w, px, py, pz, s, mat)
@@ -1103,15 +1114,16 @@ def halo_climb(w):
     for x in range(cx + 5, edge_x + 3):
         fill(w, x, x, SURF, SURF, cz - 1, cz + 1, GOLD if x % 2 else SMOOTH_Q)
         fill(w, x, x, HY, HY + 3, cz - 1, cz + 1, AIR)
-    pads = [(cx + 3, cz - 2, SURF, 2)]                            # start pad, on the base platform's edge
-    ang, y = 0.0, SURF
     R = 6.5
+    pads = [(int(round(cx + R)) - 1, cz - 1, SURF, 2)]            # start pad, on the base platform
+    ang, y = 0.0, SURF
+    step = 2 * math.asin(3.2 / 2 / R)                             # pad centres 3.2 apart: about one block of air
     while y < SURF + 30:
-        ang += 0.62
+        ang += step
         y += 1
         x, z = cx + math.cos(ang) * R, cz + math.sin(ang) * R
-        pads.append((int(round(x)) - 1, int(round(z)) - 1, y, 2))
-    pull_together(pads, 3)
+        pads.append((int(round(x - 1)), int(round(z - 1)), y, 2))
+    pull_together(pads, 2)
     for i, (px, pz, py, s) in enumerate(pads):
         if i == 0:
             continue
@@ -1119,7 +1131,7 @@ def halo_climb(w):
         if i % 8 == 0:
             c.checkpoints.append((px, py + 1, pz))
             w.set(px, py + 1, pz, PLATE)
-    c.start = (cx + 3, SURF + 1, cz - 2)
+    c.start = (pads[0][0], SURF + 1, pads[0][1])
     w.set(*c.start, PLATE)
     # the halo at the top
     top = pads[-1][2]
@@ -1128,8 +1140,8 @@ def halo_climb(w):
     for x in range(lx - 6, lx + 7):
         for z in range(lz - 6, lz + 7):
             d = math.hypot(x - lx, z - lz)
-            if d <= 5.4:
-                w.set(x, top, z, SMOOTH_Q if d < 4.4 else GOLD)
+            if d <= 4.4:                                          # small enough to keep clear of the pads below
+                w.set(x, top, z, SMOOTH_Q if d < 3.4 else GOLD)
                 fill(w, x, x, ty, ty + 3, z, z, AIR)
     # join the last pad to the halo
     lp = pads[-1]
@@ -1204,9 +1216,13 @@ def training_grounds(w):
         for z in range(zt - 4, zt + 5):
             fill(w, x, x, SURF - 3, SURF, z, z, AIR)
             w.set(x, SURF - 4, z, WHITE_WOOL)
+    prev = None
     for x in range(px0, px1 + 1):
         wob = int(round(math.sin((x - px0) / 3.0)))
         w.set(x, SURF, zt + wob, GOLD)
+        if prev is not None and prev != wob:
+            w.set(x, SURF, zt + prev, GOLD)                       # no corner-only steps
+        prev = wob
     for y in range(SURF - 3, SURF + 1):
         w.set(px0, y, zt + 3, LADDERS[5]) if w.get(px0 - 1, y, zt + 3) != AIR else None
         w.set(px1, y, zt - 3, LADDERS[4]) if w.get(px1 + 1, y, zt - 3) != AIR else None
@@ -1218,11 +1234,17 @@ def training_grounds(w):
         for z in range(zt - 4, zt + 5):
             fill(w, x, x, SURF - 3, SURF, z, z, AIR)
             w.set(x, SURF - 4, z, WHITE_WOOL)
-    for k, x in enumerate(range(qx1 - 1, qx0, -3)):
-        z = zt + (1 if k % 2 else -1)
+    x, k, posts = qx1 - 2, 0, []
+    while True:
         h = SURF + (k % 2)
-        fill(w, x, x, SURF - 3, h, z, z, QPILLAR)
-        w.set(x, h, z, GOLD)
+        fill(w, x - 1, x, SURF - 3, h, zt - 1, zt, QPILLAR)
+        fill(w, x - 1, x, h, h, zt - 1, zt, GOLD)
+        posts.append((x - 1, zt - 1, h, 2))
+        if x - qx0 - 1 <= (3 if h > SURF else 2):                # close enough to hop onto the far side
+            break
+        x -= 3 if k % 2 == 0 else 4                               # next one is up (1 gap) or down (2 gap)
+        k += 1
+    w.training_posts = [(qx1 + 1, zt - 2, SURF, 4)] + posts + [(qx0 - 4, zt - 2, SURF, 4)]
     for y in range(SURF - 3, SURF + 1):
         if w.get(qx0 - 1, y, zt) != AIR:
             w.set(qx0, y, zt, LADDERS[5])
@@ -1237,7 +1259,7 @@ def training_grounds(w):
     fill(w, zx - 2, zx + 2, HY, HY + 4, wz, wz + 1, QBRICKS)
     fill(w, zx - 2, zx + 2, HY + 5, HY + 5, wz, wz + 1, GOLD)
     for dx in (-1, 0, 1):
-        for y in range(HY, HY + 5):
+        for y in range(HY, HY + 6):
             w.set(zx + dx, y, wz - 1, LADDERS[2])
     c.checkpoints.append((zx, HY + 6, wz))
     w.set(zx, HY + 6, wz, PLATE)
@@ -1247,7 +1269,7 @@ def training_grounds(w):
         for z in range(bz0, bz0 + 7):
             w.set(x, SURF, z, SLIME)
     fill(w, bx0 + 7, bx0 + 8, HY, HY + 3, bz0 + 2, bz0 + 4, QBRICKS)
-    for y in range(HY, HY + 4):
+    for y in range(HY, HY + 5):
         w.set(bx0 + 9, y, bz0 + 3, LADDERS[5])
     fill(w, bx0 + 7, bx0 + 8, HY + 4, HY + 4, bz0 + 2, bz0 + 4, GOLD)
     # the cloud maze
@@ -1290,16 +1312,534 @@ def training_grounds(w):
     harp(w, -62, 80)
 
 
+# ================================================================ v2: a bigger Heaven
+UPPER = (0, -245, 150, 78)            # Upper Heaven: north, past the Throne Castle
+VILLAGE = (175, 160, 95, 75)          # the Angel Village and Golden Arena: south-east
+SUN = (0, -263)                       # Sunrise Castle
+TOWER = (-136, -245)                  # Flight School tower
+FLIGHT_HIGH = [(-162, -245, 42), (-184, -249, 39), (-206, -256, 36), (-226, -268, 33), (-243, -284, 30), (-252, -304, 27),
+               (-244, -323, 24), (-224, -333, 21), (-200, -336, 18), (-177, -330, 15), (-160, -316, 12)]
+FLIGHT_LOW = [(-114, -245, 12), (-100, -245, 10), (-86, -245, 8), (-72, -245, 6)]
+LANDING_CLOUD = (-145, -300)
+ORANGE_C, ORANGE_GLASS = cc("orange"), sglass("orange")
+HAY = blk("hay_block", pillar_axis="y", deprecated=0)
+
+FLIGHT_ITEMS = [ITEM(0, "firework_rocket", 64), ITEM(0, "elytra", 1, named("Spare Angel Wings")), ITEM(0, "golden_carrot", 8)]
+SUN_TREASURE = [ITEM(0, "diamond", 16), ITEM(0, "gold_block", 12), ITEM(0, "golden_helmet", 1, named("Sunrise Crown")),
+                ITEM(0, "enchanted_golden_apple", 1), ITEM(0, "firework_rocket", 32), ITEM(0, "glowstone", 16)]
+SUN_ROOM = [ITEM(0, "golden_apple", 4), ITEM(0, "honey_bottle", 4), ITEM(0, "orange_dye", 8), ITEM(0, "gold_ingot", 8)]
+STAR_ITEMS = [ITEM(0, "spyglass", 2), ITEM(0, "compass", 1), ITEM(0, "map", 2), ITEM(0, "glow_berries", 16)]
+ARENA_ITEMS = [ITEM(0, "heaven:angel_sword", 1), ITEM(0, "heaven:angel_bow", 1), ITEM(0, "golden_apple", 6),
+               ITEM(0, "shield", 1), ITEM(0, "cookie", 16)]
+STABLE_ITEMS = [ITEM(0, "saddle", 2), ITEM(0, "golden_carrot", 16), ITEM(0, "apple", 16), ITEM(0, "lead", 2)]
+
+
+def continent(w, spec, seed):
+    cx, cz, rx, rz = spec
+    r, m = blob_mask(cx, cz, rx, rz, seed)
+    m |= r < 0.86
+    X, Z = grid(X0, X1 - 1, Z0, Z1 - 1)
+    thick = 4 + 12 * np.sqrt(np.clip(1 - r, 0, 1)) * (0.55 + 0.6 * fw.fbm2(X, Z, 7, seed + 3))
+    cloud_body(w, m, SURF, thick, seed + 5)
+    w.main |= m
+    return m
+
+
+def cloud_bridge(w, cells, rails=True):
+    """A gold-and-quartz bridge with cloud underneath; cells: list of (x, z, centre_offset)."""
+    for (x, z, off) in cells:
+        w.set(x, SURF, z, GOLD if abs(off) <= 1 else SMOOTH_Q)
+        fill(w, x, x, SURF - 2, SURF - 1, z, z, WHITE_WOOL)
+        fill(w, x, x, HY, HY + 3, z, z, AIR)
+
+
+def straight_bridge(w, x0, z0, x1, z1, half=3, lamps=True):
+    """Axis-aligned bridge from (x0, z0) to (x1, z1), 2*half+1 wide, with cloud rails and lamps."""
+    cells = []
+    if z0 == z1:
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for o in range(-half, half + 1):
+                cells.append((x, z0 + o, o))
+    else:
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            for o in range(-half, half + 1):
+                cells.append((x0 + o, z, o))
+    cloud_bridge(w, cells)
+    n = 0
+    for (x, z, o) in cells:
+        if abs(o) == half:
+            outer = (x, z + (1 if o > 0 else -1)) if z0 == z1 else (x + (1 if o > 0 else -1), z)
+            if w.get(outer[0], SURF, outer[1]) == AIR:
+                w.set(outer[0], SURF, outer[1], WHITE_WOOL)
+                w.set(outer[0], HY, outer[1], WHITE_WOOL if (x + z) % 3 else AIR)
+                n += 1
+                if lamps and (x + z) % 12 == 0:
+                    lamp(w, outer[0], outer[1])
+    if z0 == z1:
+        w.clear(min(x0, x1), max(x0, x1), z0 - half - 2, z0 + half + 2)
+    else:
+        w.clear(x0 - half - 2, x0 + half + 2, min(z0, z1), max(z0, z1))
+
+
+def golden_stairway(w):
+    """Open a north gate in the Throne Castle and bridge across to Upper Heaven."""
+    x0, x1, z0, z1 = CASTLE
+    for x in range(-3, 4):
+        top = HY + 5 + int(round(math.sqrt(max(0, 10 - x * x)) * 0.7))
+        fill(w, x, x, HY, top, z0, z0 + 1, AIR)
+        w.set(x, top + 1, z0, GOLD)
+    for side in (-1, 1):
+        pw.tower(w, 6 * side, z0, 3, HY, HY + 12, 7, [GOLD, YELLOW_C], band=GOLD, glass=YELLOW_GLASS, flag=WHITE_WOOL,
+                 body=QUARTZ, tip=GOLD)
+    fill(w, -3, 3, HY, HY + 6, z0, z0 + 1, AIR)
+    for z in range(z0 + 2, KEEP[2]):                              # path round behind the keep
+        fill(w, -2, 2, SURF, SURF, z, z, GOLD)
+    zu = z0 - 1
+    while not w.main[0 - X0, zu - 4 - Z0] or zu > z0 - 20:
+        zu -= 1
+    straight_bridge(w, 0, z0 - 1, 0, zu - 2, half=3)
+    w.counts["golden stairway"] = z0 - zu
+
+
+def hall_of_angels(w):
+    zs, ze = UPPER[1] + UPPER[3] - 12, SUN[1] + 37               # from Upper Heaven's south edge to the castle gate
+    for z in range(ze, zs + 14):
+        fill(w, -4, 4, SURF, SURF, z, z, GOLD)
+        w.set(-5, SURF, z, SMOOTH_Q); w.set(5, SURF, z, SMOOTH_Q)
+        fill(w, -9, 9, HY, HY + 10, z, z, AIR)
+    for z in range(ze + 2, zs + 12, 6):
+        for x in (-7, 7):
+            fill(w, x, x, HY, HY + 7, z, z, QPILLAR)
+            w.set(x, HY + 8, z, GOLD)
+        fill(w, -7, 7, HY + 9, HY + 9, z, z, QUARTZ)              # arches across
+        fill(w, -6, 6, HY + 10, HY + 10, z, z, GOLD)
+        w.set(0, HY + 8, z, HANG_LANTERN); w.set(0, HY + 9, z, GLOWSTONE)
+    for k, z in enumerate(range(ze + 8, zs + 6, 18)):
+        angel_statue(w, -14, z, "east")
+        angel_statue(w, 14, z, "west")
+    w.clear(-18, 18, ze, zs + 14)
+
+
+def sun_castle(w):
+    cx, cz = SUN
+    x0, x1, z0, z1 = cx - 45, cx + 45, cz - 37, cz + 37
+    floor_under(w, x0 - 8, x1 + 8, z0 - 8, z1 + 4)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            w.set(x, SURF, z, SMOOTH_Q if (x // 4 + z // 4) % 2 else QUARTZ)
+            fill(w, x, x, HY, HY + 40, z, z, AIR)
+    w.clear(x0 - 8, x1 + 8, z0 - 8, z1 + 4)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x0 + 1, x1 - 1, x1) or z in (z0, z0 + 1, z1 - 1, z1):
+                fill(w, x, x, HY, HY + 11, z, z, QBRICKS)
+                w.set(x, HY + 5, z, ORANGE_GLASS if (x + z) % 6 == 0 and (x in (x0, x1) or z in (z0, z1)) else SMOOTH_Q)
+                w.set(x, HY + 11, z, GOLD)
+                if (x + z) % 2 == 0 and (x in (x0, x1) or z in (z0, z1)):
+                    w.set(x, HY + 12, z, QUARTZ)
+    for x in range(-4, 5):                                        # the gate
+        top = HY + 6 + int(round(math.sqrt(max(0, 17 - x * x)) * 0.7))
+        fill(w, x, x, HY, top, z1 - 1, z1, AIR)
+        w.set(x, top + 1, z1, GOLD)
+    for side in (-1, 1):
+        pw.tower(w, 8 * side, z1, 3, HY, HY + 15, 8, [GOLD, ORANGE_C], band=GOLD, glass=ORANGE_GLASS, flag=YELLOW_WOOL,
+                 body=QUARTZ, tip=GOLD)
+    for tx in (x0, x1):
+        for tz in (z0, z1):
+            pw.tower(w, tx, tz, 6, HY, HY + 20, 13, [GOLD, ORANGE_C, YELLOW_C], band=GOLD, glass=ORANGE_GLASS,
+                     flag=YELLOW_WOOL, body=QUARTZ, tip=GOLD)
+    for z in range(z1, cz + 21):                                  # the golden path in
+        fill(w, -2, 2, SURF, SURF, z, z, GOLD)
+    for side in (-1, 1):                                          # courtyard: fountains, blossom trees, flowers
+        fountain(w, 34 * side, cz + 26)
+        for tz in (cz - 28, cz - 12, cz + 4, cz + 18):
+            w.set(36 * side, SURF, tz, GRASS)
+            pw.cherry_tree(w, 36 * side, HY, tz, 0.9)
+        for x in range(8, 22):
+            for z in range(cz + 24, cz + 33):
+                if (x + z) % 3:
+                    w.set(x * side, SURF, z, GRASS)
+                    w.set(x * side, HY, z, w.rng.choice([blk("orange_tulip"), DANDELION, OXEYE, WHITE_TULIP]))
+    sun_palace(w, cx, cz)
+
+
+def sun_palace(w, cx, cz):
+    tiers = [(26, 21, HY, HY + 10), (18, 15, HY + 11, HY + 18), (10, 9, HY + 19, HY + 24)]
+    for k, (hx, hz, ya, yb) in enumerate(tiers):
+        x0, x1, z0, z1 = cx - hx, cx + hx, cz - hz - 8, cz + hz - 8
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                wall = x in (x0, x1) or z in (z0, z1)
+                fill(w, x, x, ya, yb, z, z, QUARTZ if wall else AIR)
+                if k == 0:
+                    w.set(x, ya - 1, z, SMOOTH_Q)
+                w.set(x, yb, z, QUARTZ)
+                if wall:
+                    w.set(x, yb - 1, z, GOLD)
+                    if (x + z) % 2 == 0:
+                        w.set(x, yb + 1, z, CHISELED_Q)
+        for x in range(x0 + 2, x1 - 1, 4):                        # windows
+            for z in (z0, z1):
+                fill(w, x, x, ya + 2, yb - 3, z, z, ORANGE_GLASS if (x // 4) % 2 else YELLOW_GLASS)
+        for z in range(z0 + 2, z1 - 1, 4):
+            for x in (x0, x1):
+                fill(w, x, x, ya + 2, yb - 3, z, z, ORANGE_GLASS if (z // 4) % 2 else YELLOW_GLASS)
+        fill(w, cx - 1 - (k == 0), cx + 1 + (k == 0), ya, ya + 3 + (k == 0) * 2, z1, z1, AIR)   # door, south
+        fill(w, cx - 2 - (k == 0), cx + 2 + (k == 0), ya + 4 + (k == 0) * 2, ya + 4 + (k == 0) * 2, z1, z1, GOLD)
+        # a ladder up through the roof (north-east corner inside)
+        lx, lz = x1 - 1, z0 + 1
+        for y in range(ya, yb + 1):
+            w.set(lx, y, lz, LADDERS[4])
+        fill(w, lx, lx, yb + 1, yb + 1, lz, lz, AIR)
+        tiers[k] = (x0, x1, z0, z1, ya, yb)
+    # the dome on top, with the treasure under it
+    x0, x1, z0, z1, ya, yb = tiers[2]
+    dcx, dcz = cx, (z0 + z1) // 2
+    R = 8
+    for y in range(0, R + 1):
+        rr = math.sqrt(max(0, R * R - y * y))
+        for x in range(dcx - R, dcx + R + 1):
+            for z in range(dcz - R, dcz + R + 1):
+                d = math.hypot(x - dcx, z - dcz)
+                if rr - 1.1 < d <= rr + 0.2:
+                    ang = math.degrees(math.atan2(z - dcz, x - dcx)) % 45
+                    w.set(x, yb + 1 + y, z, GOLD if ang < 6 or ang > 39 or y < 2 else YELLOW_GLASS)
+                elif d <= rr - 1.1 and y < R:
+                    w.set(x, yb + 1 + y, z, AIR)
+    fill(w, dcx, dcx, yb + R + 2, yb + R + 3, dcz, dcz, GOLD); w.set(dcx, yb + R + 4, dcz, END_ROD)
+    for k in range(4):                                            # four arched doorways into the dome
+        dx, dz = [(R, 0), (-R, 0), (0, R), (0, -R)][k]
+        for t in range(-1, 2):
+            for y in range(yb + 1, yb + 4):
+                w.set(dcx + (dx if dx else t), y, dcz + (dz if dz else t), AIR)
+                w.set(dcx + (dx - (1 if dx > 0 else -1) if dx else t), y, dcz + (dz - (1 if dz > 0 else -1) if dz else t), AIR)
+    fill(w, x1 - 1, x1 - 1, yb + 1, yb + 1, z0 + 1, z0 + 1, AIR)
+    w.chest("sunrise treasure", dcx, yb + 1, dcz, SUN_TREASURE, "south")
+    pw.chandelier(w, dcx, dcz, yb + R - 1, yb + 4, hub=GOLD, light=HANG_LANTERN, candle=0)
+    # inside the ground tier: the Hall of Sunrise
+    x0, x1, z0, z1, ya, yb = tiers[0]
+    for z in range(z0 + 1, z1):
+        fill(w, -1, 1, ya, ya, z, z, YELLOW_CARPET)
+        w.set(-2, ya, z, blk("orange_carpet")); w.set(2, ya, z, blk("orange_carpet"))
+    for z in range(z1 - 4, z0 + 6, -6):
+        for x in (-16, 16):
+            fill(w, x, x, ya, yb - 2, z, z, QPILLAR)
+            w.set(x, yb - 1, z, GOLD)
+    for x in (-8, 8):
+        for z in (z1 - 10, z1 - 22):
+            pw.chandelier(w, x, z, yb - 1, yb - 4, hub=GOLD, light=HANG_LANTERN, candle=YELLOW_CANDLE)
+    for k in range(2):                                            # the dais
+        for x in range(-12, 13):
+            w.set(x, ya + k, z0 + 9 - k, QSTAIRS[3])
+            fill(w, x, x, ya, ya + k - 1, z0 + 9 - k, z0 + 9 - k, SMOOTH_Q)
+    fill(w, -12, 12, ya, ya + 1, z0 + 1, z0 + 7, SMOOTH_Q)
+    yt, tz = ya + 2, z0 + 3
+    fill(w, -2, 2, yt, yt, tz - 1, tz + 1, GOLD)                  # the Sunrise Throne
+    fill(w, -1, 1, yt + 1, yt + 1, tz, tz + 1, blk("orange_carpet"))
+    for x in (-2, 2):
+        fill(w, x, x, yt + 1, yt + 2, tz - 1, tz + 1, GOLD)
+    fill(w, -2, 2, yt, yt + 8, tz - 2, tz - 2, GOLD)
+    fill(w, -1, 1, yt + 2, yt + 6, tz - 2, tz - 2, blk("orange_wool"))
+    for y in range(yt, yb - 1):                                   # a rising sun behind it
+        for x in range(-11, 12):
+            d = math.hypot(x, y - yt)
+            if d <= 3.5:
+                m = GLOWSTONE
+            elif d <= 9.5 and (math.degrees(math.atan2(y - yt, x)) % 20) < 7:
+                m = ORANGE_GLASS if d > 7 else GOLD
+            else:
+                continue
+            if w.get(x, y, z0 + 1) == AIR:
+                w.set(x, y, z0 + 1, m)
+    for x in (-7, 7):
+        pw.throne(w, x, tz, yt, 5, blk("orange_carpet"), mat=GOLD, back=QUARTZ, deco=GOLD, side=END_ROD)
+    x0, x1, z0, z1, ya, yb = tiers[1]
+    w.chest("sun room", x0 + 2, ya, z0 + 2, SUN_ROOM, "east")
+    w.set(cx, yb - 1, (z0 + z1) // 2, HANG_LANTERN)
+
+
+def flight_school(w):
+    tx, tz = TOWER
+    top = HY + 43
+    floor_under(w, tx - 8, tx + 8, tz - 8, tz + 10)
+    for y in range(HY, top + 1):
+        for x in range(tx - 5, tx + 6):
+            for z in range(tz - 5, tz + 6):
+                d = math.hypot(x - tx, z - tz)
+                if d <= 5.4:
+                    w.set(x, y, z, (GOLD if y % 8 == 0 else QUARTZ) if d > 4.4 else AIR)
+    disk(w, tx, tz, 5.4, top, SMOOTH_Q)
+    fill(w, tx - 1, tx + 1, HY, HY + 3, tz + 5, tz + 5, AIR)      # door, south
+    for y in range(HY, top + 1):                                  # a ladder all the way up inside, for the brave
+        w.set(tx, y, tz - 4, LADDERS[3])
+    for y in range(HY + 6, top - 2, 6):
+        for a in range(45, 360, 90):
+            w.set(int(round(tx + 5 * math.cos(math.radians(a)))), y, int(round(tz + 5 * math.sin(math.radians(a)))), YELLOW_GLASS)
+    pw.cone(w, tx, tz, 6, top + 4, 8, [GOLD, YELLOW_C], flag=WHITE_WOOL, tip=GOLD)
+    fill(w, tx - 5, tx + 5, top + 1, top + 3, tz - 5, tz + 5, AIR)
+    for a in range(0, 360, 60):                                   # posts holding up the roof
+        x, z = int(round(tx + 4.6 * math.cos(math.radians(a)))), int(round(tz + 4.6 * math.sin(math.radians(a))))
+        fill(w, x, x, top + 1, top + 3, z, z, QPILLAR)
+    # the high deck, facing west over the sky
+    for x in range(tx - 16, tx - 4):
+        for z in range(tz - 3, tz + 4):
+            w.set(x, top, z, GOLD if abs(z - tz) == 3 else SMOOTH_Q)
+            w.set(x, top - 1, z, WHITE_WOOL)
+            fill(w, x, x, top + 1, top + 3, z, z, AIR)
+            if abs(z - tz) == 3 and x > tx - 14:
+                w.set(x, top + 1, z, QUARTZ if x % 2 else END_ROD)
+    high = (tx - 12, top + 1, tz)
+    w.chest("flight school high", tx - 6, top + 1, tz - 2, FLIGHT_ITEMS, "south")
+    # the low deck, facing east over Upper Heaven's meadow
+    lo = HY + 13
+    for x in range(tx + 5, tx + 13):
+        for z in range(tz - 2, tz + 3):
+            w.set(x, lo, z, GOLD if abs(z - tz) == 2 else SMOOTH_Q)
+            fill(w, x, x, lo + 1, lo + 3, z, z, AIR)
+    fill(w, tx + 4, tx + 5, lo + 1, lo + 3, tz - 1, tz + 1, AIR)
+    low = (tx + 9, lo + 1, tz)
+    w.chest("flight school low", tx + 6, lo + 1, tz - 1, FLIGHT_ITEMS, "east")
+    # beam pads at the foot of the tower
+    pads = [((tx - 2, HY, tz + 8), high, GOLD), ((tx + 2, HY, tz + 8), low, YELLOW_GLASS)]
+    for (pp, to, mark) in pads:
+        w.set(pp[0], SURF, pp[2], mark)
+        for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            w.set(pp[0] + a, SURF, pp[2] + c, GOLD)
+        w.beams.append({"pad": pp, "to": (to[0] + (3 if to is high else -2), to[1], to[2])})
+    fill(w, tx - 4, tx + 4, SURF, SURF, tz + 6, tz + 10, SMOOTH_Q)
+    for (pp, to, mark) in pads:
+        w.set(pp[0], SURF, pp[2], mark)
+    # the rings
+    w.flights.append({"name": "Practice", "deck": low, "rings": ring_course(w, low, FLIGHT_LOW),
+                      "landing": (-58, HY, tz), "landingRadius": 15})
+    target_disk(w, -58, tz, 6)
+    w.flights.append({"name": "Sky Rings", "deck": high, "rings": ring_course(w, high, FLIGHT_HIGH),
+                      "landing": (LANDING_CLOUD[0], HY, LANDING_CLOUD[1]), "landingRadius": 13})
+    w.clear(tx - 6, -44, tz - 9, tz + 9)
+    w.no_cloud_columns.append((tx, tz))
+    # the landing cloud for the Sky Rings, with a beam back to the tower
+    lx, lz = LANDING_CLOUD
+    r, m = blob_mask(lx, lz, 14, 12, w.seed + 201, 0.1)
+    X, Z = grid(X0, X1 - 1, Z0, Z1 - 1)
+    cloud_body(w, m, SURF, 3 + 6 * np.sqrt(np.clip(1 - r, 0, 1)), w.seed + 202, rim=False)
+    target_disk(w, lx, lz, 5)
+    bp = (lx + 7, HY, lz + 3)
+    w.set(bp[0], SURF, bp[2], YELLOW_GLASS)
+    for a, c in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+        w.set(bp[0] + a, HY, bp[2] + c, END_ROD)
+    w.beams.append({"pad": bp, "to": (tx, HY, tz + 9)})
+    w.no_cloud_columns.append((lx, lz))
+
+
+def target_disk(w, cx, cz, r):
+    for x in range(cx - r - 1, cx + r + 2):
+        for z in range(cz - r - 1, cz + r + 2):
+            d = math.hypot(x - cx, z - cz)
+            if d <= r + 0.3 and w.get(x, SURF, z) != AIR:
+                w.set(x, SURF, z, GOLD if int(d) % 2 == 0 else SMOOTH_Q)
+
+
+def ring_course(w, deck, rings, R=4):
+    """Golden rings standing up across the flight path. Returns ring centres (x, y, z)."""
+    out = []
+    prev = (deck[0], deck[2])
+    for (x, z, dy) in rings:
+        y = HY + dy
+        dx, dz = x - prev[0], z - prev[1]
+        L = math.hypot(dx, dz) or 1
+        rx, rz = -dz / L, dx / L                                  # across the path
+        for a in range(0, 360, 4):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            bx, by, bz = int(round(x + rx * c * R)), int(round(y + s_ * R)), int(round(z + rz * c * R))
+            w.set(bx, by, bz, GLOWSTONE if a % 45 == 0 else GOLD)
+        out.append((x, y, z))
+        w.no_clouds.append((x, y, z))
+        prev = (x, z)
+    return out
+
+
+def cloud_stables(w):
+    cx, cz = 80, -235
+    for x in range(cx - 18, cx + 19):
+        for z in range(cz - 12, cz + 13):
+            edge = abs(x - cx) == 18 or abs(z - cz) == 12
+            w.set(x, SURF, z, GRASS)
+            fill(w, x, x, HY, HY + 8, z, z, AIR)
+            if edge and not (abs(x - cx) <= 1 and z == cz + 12):
+                w.set(x, HY, z, WHITE_WOOL)
+                if (x + z) % 4 == 0:
+                    w.set(x, HY + 1, z, LANTERN)
+    pegasus(w, cx - 8, cz - 3)
+    pegasus(w, cx + 2, cz + 5)
+    for k in range(4):
+        w.set(cx + 12, HY, cz - 8 + k * 2, HAY); w.set(cx + 12, HY + 1, cz - 8 + k * 2, HAY)
+    w.set(cx - 14, HY, cz + 8, WATER)
+    sx0, sx1, sz0, sz1 = cx - 12, cx + 12, cz - 26, cz - 16       # the stable: four stalls
+    for x in range(sx0, sx1 + 1):
+        for z in range(sz0, sz1 + 1):
+            wall = x in (sx0, sx1) or z == sz0
+            fill(w, x, x, HY, HY + 5, z, z, (QBRICKS if wall else AIR))
+            w.set(x, SURF, z, SMOOTH_Q)
+            w.set(x, HY + 5, z, GOLD if wall else QUARTZ)
+    for k, x in enumerate(range(sx0 + 6, sx1, 6)):
+        fill(w, x, x, HY, HY + 4, sz0 + 1, sz1 - 3, QUARTZ)
+    for x in range(sx0 + 1, sx1):
+        w.set(x, HY, sz1, AIR if (x - sx0) % 6 != 0 else QPILLAR)
+    for k in range(4):
+        w.set(sx0 + 3 + k * 6, HY, sz0 + 1, HAY)
+    w.chest("stables", sx0 + 2, HY, sz1 - 1, STABLE_ITEMS, "south")
+    w.clear(cx - 20, cx + 20, cz - 28, cz + 14)
+
+
+def observatory(w):
+    cx, cz = 116, -268
+    floor_under(w, cx - 10, cx + 10, cz - 10, cz + 10)
+    R = 8
+    for x in range(cx - R - 1, cx + R + 2):
+        for z in range(cz - R - 1, cz + R + 2):
+            d = math.hypot(x - cx, z - cz)
+            if d <= R + 0.4:
+                w.set(x, SURF, z, SMOOTH_Q)
+                fill(w, x, x, HY, HY + 16, z, z, AIR)
+                if d > R - 0.6:
+                    fill(w, x, x, HY, HY + 5, z, z, QUARTZ)
+                    w.set(x, HY + 5, z, GOLD)
+    for y in range(0, R + 1):
+        rr = math.sqrt(max(0, R * R - y * y))
+        for x in range(cx - R, cx + R + 1):
+            for z in range(cz - R, cz + R + 1):
+                d = math.hypot(x - cx, z - cz)
+                if rr - 1.1 < d <= rr + 0.2:
+                    w.set(x, HY + 6 + y, z, GOLD if (x - cx) == 0 or (z - cz) == 0 else LBLUE_GLASS)
+    fill(w, cx - 1, cx + 1, HY, HY + 3, cz + R, cz + R, AIR)
+    for k in range(10):                                           # the telescope, poking out through the dome
+        x, y = cx - 3 + k, HY + 2 + k
+        w.set(x, y, cz, GOLD if k % 3 else RAW_GOLD)
+        w.set(x, y, cz + 1, GOLD)
+    w.set(cx + 7, HY + 12, cz, GLASS); w.set(cx + 7, HY + 12, cz + 1, GLASS)
+    fill(w, cx - 4, cx - 3, HY, HY + 1, cz, cz + 1, CHISELED_Q)
+    w.chest("observatory", cx + 3, HY, cz - 5, STAR_ITEMS, "north")
+    w.set(cx, HY + 13, cz, HANG_LANTERN)
+    w.clear(cx - 11, cx + 11, cz - 11, cz + 11)
+
+
+def upper_heaven(w):
+    continent(w, UPPER, w.seed + 300)
+    golden_stairway(w)
+    hall_of_angels(w)
+    sun_castle(w)
+    flight_school(w)
+    cloud_stables(w)
+    observatory(w)
+    # paths from the Hall of Angels to the stables and the observatory, and to the flight field
+    lane(w, 18, 62, UPPER[1] + 30)
+    lane(w, 60, 118, UPPER[1] + 30, lamps=False)
+    for z in range(UPPER[1] + 32, -259):                          # down to the observatory door
+        fill(w, 115, 117, SURF, SURF, z, z, GOLD)
+        fill(w, 115, 117, HY, HY + 3, z, z, AIR)
+    lane(w, -62, -18, UPPER[1] + 30)
+    for (x, z, f) in ((-30, -200, "south"), (30, -200, "south"), (-70, -200, "south"), (70, -200, "south")):
+        angel_statue(w, x, z, f)
+        w.clear(x - 9, x + 9, z - 4, z + 4)
+
+
+# ---------------------------------------------------------------- the Angel Village and the Golden Arena
+def golden_arena(w, cx, cz):
+    R = 30
+    floor_under(w, cx - R - 3, cx + R + 3, cz - R - 3, cz + R + 3)
+    for x in range(cx - R - 2, cx + R + 3):
+        for z in range(cz - R - 2, cz + R + 3):
+            d = math.hypot(x - cx, z - cz)
+            if d > R + 1.4:
+                continue
+            fill(w, x, x, HY, HY + 16, z, z, AIR)
+            if d <= 17:
+                w.set(x, SURF, z, GOLD if d < 2 or (6.5 < d < 7.5) or (16 < d) else SMOOTH_Q)
+            elif d <= R - 1:                                      # seating, one step up per two blocks
+                h = int((d - 17) // 2)
+                fill(w, x, x, SURF, SURF + h, z, z, SMOOTH_Q)
+                w.set(x, SURF + h, z, GOLD if h % 2 else SMOOTH_Q)
+            else:                                                 # the outer wall
+                fill(w, x, x, SURF, HY + 9, z, z, QBRICKS)
+                ang = math.degrees(math.atan2(z - cz, x - cx)) % 15
+                if 4 < ang < 11:
+                    fill(w, x, x, HY + 3, HY + 6, z, z, YELLOW_GLASS)
+                w.set(x, HY + 9, z, GOLD)
+                if int(ang) % 4 == 0:
+                    w.set(x, HY + 10, z, QUARTZ)
+    for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):           # four entrances
+        for t in range(16, R + 3):
+            for o in range(-2, 3):
+                x, z = cx + dx * t + dz * o, cz + dz * t + dx * o
+                fill(w, x, x, HY, HY + 4, z, z, AIR)
+                w.set(x, SURF, z, GOLD if o == 0 else SMOOTH_Q)
+        for o in (-3, 3):
+            x, z = cx + dx * (R + 1) + dz * o, cz + dz * (R + 1) + dx * o
+            fill(w, x, x, HY, HY + 12, z, z, QPILLAR)
+            w.set(x, HY + 13, z, GOLD); w.set(x, HY + 14, z, END_ROD)
+    for a in range(0, 360, 30):                                   # lamps round the floor
+        x, z = int(round(cx + 15.5 * math.cos(math.radians(a)))), int(round(cz + 15.5 * math.sin(math.radians(a))))
+        lamp(w, x, z)
+    w.chest("arena", cx + 2, HY, cz + 13, ARENA_ITEMS, "north")
+    w.clear(cx - R - 3, cx + R + 3, cz - R - 3, cz + R + 3)
+
+
+def angel_village(w):
+    continent(w, VILLAGE, w.seed + 400)
+    # the Golden Bridge from the music pavilion
+    za = 100
+    xa = max(x for x in range(0, 140) if w.main[x - X0, za - Z0] and x < 100) - 1
+    xb = xa + 4
+    while not (w.main[xb + 6 - X0, za - Z0] and xb > 100):
+        xb += 1
+    straight_bridge(w, xa, za, xb + 6, za, half=2)
+    # the village lane and houses
+    lz = 128
+    lane(w, xb, 252, lz)
+    for z in range(za, lz):
+        fill(w, xb + 4, xb + 6, SURF, SURF, z, z, GOLD)
+        fill(w, xb + 4, xb + 6, HY, HY + 3, z, z, AIR)
+    n = 100
+    for cx in range(126, 246, 16):
+        for cz, front in ((lz - 9, 1), (lz + 9, -1)):
+            if w.main[cx - X0, cz - Z0]:
+                floor_under(w, cx - 6, cx + 6, cz - 5, cz + 5)
+                house(w, cx, cz, front, n)
+                n += 1
+    w.counts["village houses"] = n - 100
+    # village green with a fountain and a bell tower, then the arena
+    fountain(w, 140, 152, 4.5)
+    for x, z in ((132, 146), (148, 146), (132, 158), (148, 158)):
+        w.set(x, SURF, z, GRASS)
+        pw.cherry_tree(w, x, HY, z, 0.8)
+    w.clear(126, 156, 140, 166)
+    for z in range(lz + 3, 160):                                  # a path between the houses to the arena
+        fill(w, 181, 183, SURF, SURF, z, z, GOLD)
+        fill(w, 181, 183, HY, HY + 3, z, z, AIR)
+    for x in range(181, 193):
+        fill(w, x, x, SURF, SURF, 157, 159, GOLD)
+        fill(w, x, x, HY, HY + 3, 157, 159, AIR)
+    golden_arena(w, 190, 192)
+    angel_statue(w, 168, 150, "east")
+    angel_statue(w, 212, 150, "west")
+    harp(w, 236, 160)
+
+
+def generate_v2_extras(w):
+    upper_heaven(w)
+    angel_village(w)
+
+
 # ---------------------------------------------------------------- decorations and invader spots
 def heaven_garden_bits(w):
     rng = w.rng
     n = 0
-    for _ in range(3000):
-        x, z = rng.randint(-100, 100), rng.randint(-110, 105)
+    for _ in range(9000):
+        x, z = rng.randint(X0 + 2, X1 - 3), rng.randint(Z0 + 2, Z1 - 3)
         i, k = x - X0, z - Z0
         if not w.main[i, k] or w.keep_clear[i, k]:
             continue
-        if w.get(x, SURF, z) not in (SNOW, WHITE_WOOL, WHITE_C) or w.get(x, HY, z) != AIR:
+        if w.get(x, SURF, z) not in (SNOW, WHITE_WOOL, WHITE_C) or w.get(x, HY, z) != AIR or w.get(x, HY + 6, z) != AIR:
             continue
         r = rng.random()
         if r < 0.012:
@@ -1319,8 +1859,8 @@ def heaven_garden_bits(w):
 
 def invader_spots(w):
     spots = []
-    for x in range(-100, 101, 5):
-        for z in range(-110, 106, 5):
+    for x in range(X0 + 5, X1 - 5, 5):
+        for z in range(Z0 + 5, Z1 - 5, 5):
             i, k = x - X0, z - Z0
             if not w.main[i, k]:
                 continue
@@ -1337,12 +1877,42 @@ def invader_spots(w):
     w.spots = spots
 
 
+def clear_jumps(w):
+    """Nothing may hang over a parkour pad or the gap you jump across (rim puffs, lamp posts, other pads' undersides)."""
+    for c in w.courses:
+        if c.name == "Training Grounds":
+            continue
+        pads = c.pads
+        own = {(x, py, z) for (px, pz, py, sz) in pads for x in range(px, px + sz) for z in range(pz, pz + sz)}
+        under = {(x, py - 1, z) for (px, pz, py, sz) in pads for x in range(px, px + sz) for z in range(pz, pz + sz)}
+        def carve(x, y, z):
+            if (x, y, z) not in own and (x, y, z) not in under and pw.PALETTE[int(w.get(x, y, z))][0] != "minecraft:light_weighted_pressure_plate":
+                w.set(x, y, z, AIR)
+        for a, b in zip(pads, pads[1:]):
+            top = max(a[2], b[2])
+            for (px, pz, py, sz) in (a, b):
+                for x in range(px, px + sz):
+                    for z in range(pz, pz + sz):
+                        for y in range(py + 1, py + 4):
+                            carve(x, y, z)
+            ax, az = a[0] + a[3] / 2, a[1] + a[3] / 2
+            bx, bz = b[0] + b[3] / 2, b[1] + b[3] / 2
+            for t in [k / 24 for k in range(25)]:
+                x, z = int(math.floor(ax + (bx - ax) * t)), int(math.floor(az + (bz - az) * t))
+                for y in range(top + 1, top + 5):
+                    if not any(px <= x < px + sz and pz <= z < pz + sz and y <= py for (px, pz, py, sz) in (a, b)):
+                        carve(x, y, z)
+
+
 def check_courses(w):
     bad = []
     for c in w.courses:
         for a, b in zip(c.pads, c.pads[1:]):
-            if c.name != "Training Grounds" and not gap_ok(a, b, 2 if c.name == "Cloud Hop" else 3):
+            if c.name != "Training Grounds" and not gap_ok(a, b, 2):
                 bad.append((c.name, a, b))
+    for a, b in zip(w.training_posts, w.training_posts[1:]):
+        if not gap_ok(a, b, 2):
+            bad.append(("Training posts", a, b))
     return bad
 
 
@@ -1358,6 +1928,8 @@ def heaven_data_js(w):
         "courses": [{"name": c.name, "start": g(c.start), "checkpoints": [g(p) for p in c.checkpoints], "finish": g(c.finish)}
                     for c in w.courses],
         "invaderSpots": [g(p) for p in w.spots],
+        "flights": [{"name": f["name"], "deck": g(f["deck"]), "rings": [g(r) for r in f["rings"]], "radius": 3.6,
+                     "landing": g(f["landing"]), "landingRadius": f["landingRadius"]} for f in w.flights],
     }
     return ("// Written by tools/make_heaven_world.py: where things are in the Heaven world (game coordinates).\n"
             "export const HEAVEN = " + json.dumps(data, separators=(",", ":")) + ";\n")
@@ -1384,8 +1956,10 @@ def generate(seed):
     rainbow_bridge(w)
     cloud_hop(w)
     halo_climb(w)
+    generate_v2_extras(w)
     heaven_garden_bits(w)
     sky_clouds(w)
+    clear_jumps(w)
     w.beams.insert(0, {"pad": BEAM_HEAVEN_PAD, "to": (6, G + 1, 86)})
     w.beams.insert(0, {"pad": BEAM_UP_PAD, "to": (6, HY, 86)})
     fill(w, SPAWN[0] - 1, SPAWN[0] + 1, HY, HY + 2, SPAWN[2] - 1, SPAWN[2] + 1, AIR)
@@ -1543,6 +2117,8 @@ def main():
     pw.render(w, os.path.join(a.out, "heaven_preview_castle.png"), region=(-46, 46, -108, -36), sc=5, min_y=SURF - 1)
     pw.render(w, os.path.join(a.out, "heaven_preview_west.png"), region=(-150, -30, -40, 130), sc=3, min_y=SURF - 20)
     pw.render(w, os.path.join(a.out, "heaven_preview_east.png"), region=(25, 215, -70, 75), sc=3, min_y=SURF - 4)
+    pw.render(w, os.path.join(a.out, "heaven_preview_upper.png"), region=(-260, 150, -345, -160), sc=2, min_y=SURF - 4)
+    pw.render(w, os.path.join(a.out, "heaven_preview_village.png"), region=(40, 280, 80, 240), sc=2, min_y=SURF - 4)
     if not a.no_world:
         out, n = write_world(w, a.out, main_prev)
         print(f"Wrote {out} ({os.path.getsize(out) // 1024} KB), {n} chunks")

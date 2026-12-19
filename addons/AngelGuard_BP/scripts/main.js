@@ -1,6 +1,7 @@
 // Angel Guard: the Angel Sword, the Angel Bow, and the Gloom who try to invade Heaven.
 //
-//  - Every player gets the Angel Sword and Angel Bow the first time they join.
+//  - Every player gets the Angel Sword and Angel Bow the first time they join, and is dressed as an angel: a Halo,
+//    an Angel Robe, Golden Sandals and Angel Wings (an elytra that looks like white feathered wings; it never wears out).
 //  - Angel Sword: a strong sword. Hold "use" for a ring of holy light that hurts and pushes back nearby Gloom.
 //  - Angel Bow: tap "use" to shoot a bolt of golden light (no arrows needed). Light only hurts the Gloom.
 //  - Invasions: every few minutes, while someone is up in Heaven, a dark portal opens nearby and a wave of
@@ -10,7 +11,8 @@
 //      falling off Heaven: soft feathers catch you and put you back (at your last parkour checkpoint, or where
 //      you last stood), unless you're gliding with wings;
 //      the light beams: stand on a beam pad for a moment to ride the light up to Heaven or down to Earth;
-//      parkour courses: gold checkpoint plates remember where you got to; a chest waits at the end.
+//      parkour courses: gold checkpoint plates remember where you got to; a chest waits at the end;
+//      Flight School: glide through the golden rings; land on the landing cloud to hear how many you got.
 //
 // Dad's switches (needs cheats): /scriptevent heaven:invasions off | on | now
 import { world, system, ItemStack, MolangVariableMap } from "@minecraft/server";
@@ -105,8 +107,43 @@ function giveKit(player) {
   } catch {}
 }
 
+const OUTFIT = [["Head", "heaven:halo"], ["Legs", "heaven:angel_robe"], ["Feet", "heaven:angel_sandals"], ["Chest", "minecraft:elytra"]];
+
+function dressUp(player) {
+  try {
+    if (player.getDynamicProperty("heaven:dressed")) return;
+    const eq = player.getComponent("minecraft:equippable");
+    const inv = player.getComponent("minecraft:inventory").container;
+    for (const [slot, id] of OUTFIT) {
+      const item = new ItemStack(id, 1);
+      if (id === "minecraft:elytra") item.nameTag = "Angel Wings";
+      let worn = false;
+      try {
+        if (!eq.getEquipment(slot)) { eq.setEquipment(slot, item); worn = true; }
+      } catch {}
+      if (!worn) {
+        const left = inv.addItem(item);
+        if (left) player.dimension.spawnItem(left, player.location);
+      }
+    }
+    player.setDynamicProperty("heaven:dressed", true);
+    for (let k = 0; k < 3; k++) system.runTimeout(() => burst(player.dimension, add(player.location, { x: 0, y: 1, z: 0 }), k % 2 ? WHITE : GOLD, 16, 1.2), k * 5);
+  } catch {}
+}
+
+// Angel Wings never wear out
+function mendWings(player) {
+  try {
+    const eq = player.getComponent("minecraft:equippable");
+    const w = eq.getEquipment("Chest");
+    if (w?.typeId !== "minecraft:elytra") return;
+    const dur = w.getComponent("minecraft:durability");
+    if (dur && dur.damage > 0) { dur.damage = 0; eq.setEquipment("Chest", w); }
+  } catch {}
+}
+
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (initialSpawn) system.runTimeout(() => giveKit(player), 40);
+  if (initialSpawn) system.runTimeout(() => { dressUp(player); giveKit(player); }, 40);
 });
 
 // ---------------------------------------------------------------- weapons
@@ -383,6 +420,8 @@ function playerTick(p) {
       if (t >= BEAM_TICKS) { beamTime.delete(p.id); rideBeam(p, on); }
     } else beamTime.delete(p.id);
   }
+  // Flight School rings
+  flightTick(p, l, onGround);
   // Parkour courses
   HEAVEN.courses.forEach((c, i) => {
     const st = course.get(p.id);
@@ -410,6 +449,54 @@ function playerTick(p) {
   });
 }
 
+// ---------------------------------------------------------------- Flight School
+const flying = new Map();       // player id -> { f: flight index, passed: Set, prev: {x, y, z} }
+
+function segDist(c, a, b) {      // distance from point c to the segment a-b
+  const ab = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+  const len2 = ab.x * ab.x + ab.y * ab.y + ab.z * ab.z;
+  let t = len2 ? ((c.x - a.x) * ab.x + (c.y - a.y) * ab.y + (c.z - a.z) * ab.z) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return dist(c, { x: a.x + ab.x * t, y: a.y + ab.y * t, z: a.z + ab.z * t });
+}
+
+function flightTick(p, l, onGround) {
+  const flights = HEAVEN.flights ?? [];
+  flights.forEach((f, i) => {
+    if (near(p, f.deck, 3)) {
+      const st = flying.get(p.id);
+      if (!st || st.f !== i || st.passed.size) {
+        if (!st || st.f !== i) sound(p.dimension, "note.chime", l, 1.2);
+        flying.set(p.id, { f: i, passed: new Set(), prev: { ...l } });
+      }
+    }
+  });
+  const st = flying.get(p.id);
+  if (!st) return;
+  const f = flights[st.f];
+  const mid = add(l, { x: 0, y: 0.9, z: 0 });
+  f.rings.forEach((r, k) => {
+    if (st.passed.has(k)) return;
+    const c = { x: r[0] + 0.5, y: r[1] + 0.5, z: r[2] + 0.5 };
+    if (segDist(c, st.prev, mid) <= f.radius) {
+      st.passed.add(k);
+      sound(p.dimension, "note.chime", l, 0.8 + st.passed.size * 0.08);
+      sound(p.dimension, "random.orb", l, 1.4, 0.6);
+      burst(p.dimension, c, k % 2 ? WHITE : GOLD, 18, 2.5);
+    }
+  });
+  st.prev = mid;
+  if (onGround && st.passed.size && flat(l, at(f.landing)) <= f.landingRadius && Math.abs(l.y - f.landing[1]) < 4) {
+    flying.delete(p.id);
+    note(p, `§6${st.passed.size} of ${f.rings.length} rings!`);
+    sound(p.dimension, st.passed.size === f.rings.length ? "random.levelup" : "random.orb", l, 1.1);
+    const n = st.passed.size === f.rings.length ? 5 : 2;
+    for (let k = 0; k < n; k++) system.runTimeout(() => burst(p.dimension, add(p.location, { x: 0, y: 1.5, z: 0 }), k % 2 ? WHITE : GOLD, 18, 1.6), k * 5);
+  } else if (onGround && !near(p, f.deck, 3) && st.passed.size === 0 && flat(l, at(f.deck)) > 12) {
+    flying.delete(p.id);
+  }
+}
+
 // ---------------------------------------------------------------- the main loop
 system.runInterval(() => {
   for (const p of players()) playerTick(p);
@@ -424,6 +511,10 @@ system.runInterval(() => {
   try { invasionTick(); } catch {}
 }, 20);
 
+system.runInterval(() => {
+  for (const p of players()) mendWings(p);
+}, 100);
+
 // For tests
-export const _test = { startWave, endWave, waveMobs, catchFall, lastSafe, course, giveKit, get waveNo() { return waveNo; },
+export const _test = { dressUp, flying, startWave, endWave, waveMobs, catchFall, lastSafe, course, giveKit, get waveNo() { return waveNo; },
   get waveActive() { return waveActive; }, get nextWave() { return nextWave; }, set nextWave(v) { nextWave = v; } };

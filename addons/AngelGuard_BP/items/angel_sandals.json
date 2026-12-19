@@ -1,0 +1,28 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:item": {
+  "description": {
+   "identifier": "heaven:angel_sandals",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.boots"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "angel_sandals"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "Golden Sandals"
+   },
+   "minecraft:wearable": {
+    "slot": "slot.armor.feet",
+    "protection": 1
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:glint": false
+  }
+ }
+}

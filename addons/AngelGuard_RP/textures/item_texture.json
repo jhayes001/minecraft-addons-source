@@ -7,6 +7,15 @@
   },
   "angel_bow": {
    "textures": "textures/items/angel_bow"
+  },
+  "halo": {
+   "textures": "textures/items/halo"
+  },
+  "angel_robe": {
+   "textures": "textures/items/angel_robe"
+  },
+  "angel_sandals": {
+   "textures": "textures/items/angel_sandals"
   }
  }
 }

@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "addons")
 BP, RP = os.path.join(ROOT, "AngelGuard_BP"), os.path.join(ROOT, "AngelGuard_RP")
-VERSION = [1, 0, 0]
+VERSION = [1, 1, 0]
 BP_UUID, BP_DATA, BP_SCRIPT = "e0981f0c-1af8-4af9-aee7-966345f16e4a", "e585c15a-ee28-4698-a7ea-ce590d9a6ee1", "04f1685a-215c-4e92-b3b0-a556619c7339"
 RP_UUID, RP_RES = "495edfad-9515-46f1-9ba2-0a4c7c730bda", "1c04adee-b31a-4051-8658-70e5b1f03eac"
 
@@ -170,6 +170,109 @@ bolt.box("body", (-1, -1, -9), (2, 2, 2.5), "white"); bolt.box("body", (-1, -1, 
 bolt.box("body", (-2, -0.25, -3), (4, 0.5, 6), "glow"); bolt.box("body", (-0.25, -2, -3), (0.5, 4, 6), "glow")
 
 
+# ---------------------------------------------------------------- the angel outfit (worn: bones named like the player's)
+OUTFIT = [  # (item, name, armour slot, icon painter key, protection)
+    ("halo", "Halo", "slot.armor.head", 2),
+    ("angel_robe", "Angel Robe", "slot.armor.legs", 4),    # in the legs slot so the wings can go on the chest
+    ("angel_sandals", "Golden Sandals", "slot.armor.feet", 1),
+]
+WEAR_COLORS = {"white": (250, 250, 246), "cream": (240, 234, 220), "gold": (246, 196, 56), "shine": (255, 236, 140),
+               "fold": (226, 226, 230)}
+PLAYER_PIVOTS = {"head": [0, 24, 0], "body": [0, 24, 0], "rightArm": [-5, 22, 0], "leftArm": [5, 22, 0],
+                 "rightLeg": [-1.9, 12, 0], "leftLeg": [1.9, 12, 0]}
+
+
+def wear_geo(ident, cubes):
+    """cubes: list of (bone, origin, size, color, inflate)."""
+    m = Model(ident, WEAR_COLORS, {}, 64, 32, 8)
+    bones = []
+    for bone in PLAYER_PIVOTS:
+        cj = []
+        for b, o, sz, col, inf in cubes:
+            if b != bone:
+                continue
+            pos, size = m.uv(col)
+            c = {"origin": list(o), "size": list(sz), "uv": {f: {"uv": pos, "uv_size": size} for f in FACES}}
+            if inf:
+                c["inflate"] = inf
+            cj.append(c)
+        bones.append({"name": bone, "pivot": PLAYER_PIVOTS[bone], **({"cubes": cj} if cj else {})})
+    return m, {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": ident, "texture_width": 64, "texture_height": 32,
+                        "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.5, 0]},
+        "bones": bones}]}
+
+
+HALO_CUBES = [("head", (-4.5, 34.5, -4.5), (9, 1, 1), "gold", 0), ("head", (-4.5, 34.5, 3.5), (9, 1, 1), "gold", 0),
+              ("head", (-4.5, 34.5, -3.5), (1, 1, 7), "gold", 0), ("head", (3.5, 34.5, -3.5), (1, 1, 7), "gold", 0),
+              ("head", (-3.5, 34.7, -4.6), (7, 0.6, 0.2), "shine", 0), ("head", (-3.5, 34.7, 4.4), (7, 0.6, 0.2), "shine", 0)]
+ROBE_CUBES = [("body", (-4, 12, -2), (8, 12, 4), "white", 0.55),
+              ("body", (-4, 23, -2), (8, 1, 4), "gold", 0.7),                 # collar
+              ("body", (-4, 15, -2), (8, 1, 4), "gold", 0.75),                # belt
+              ("body", (-1, 16, -2.6), (2, 7, 0.2), "gold", 0),               # gold strip down the front
+              ("body", (-4.5, 1, -2.5), (9, 11, 5), "white", 0.6),            # long skirt
+              ("body", (-4.5, 1, -2.5), (9, 1, 5), "gold", 0.75),             # hem
+              ("body", (-4.5, 6, -2.5), (9, 1, 5), "fold", 0.65),
+              ("rightArm", (-8, 13, -2), (4, 11, 4), "white", 0.5), ("rightArm", (-8, 13, -2), (4, 1, 4), "gold", 0.6),
+              ("leftArm", (4, 13, -2), (4, 11, 4), "white", 0.5), ("leftArm", (4, 13, -2), (4, 1, 4), "gold", 0.6)]
+SANDAL_CUBES = [("rightLeg", (-3.9, 0, -2), (4, 1, 4), "gold", 0.3), ("rightLeg", (-3.9, 2, -2), (4, 1, 4), "gold", 0.25),
+                ("rightLeg", (-3.9, 4, -2), (4, 1, 4), "shine", 0.2),
+                ("leftLeg", (-0.1, 0, -2), (4, 1, 4), "gold", 0.3), ("leftLeg", (-0.1, 2, -2), (4, 1, 4), "gold", 0.25),
+                ("leftLeg", (-0.1, 4, -2), (4, 1, 4), "shine", 0.2)]
+
+
+def icon_halo():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([1, 4, 14, 11], outline=(246, 196, 56, 255), width=2)
+    d.arc([2, 5, 13, 10], 200, 340, fill=(255, 240, 160, 255))
+    return im
+
+
+def icon_robe():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.polygon([(5, 1), (10, 1), (13, 4), (12, 6), (11, 5), (13, 15), (2, 15), (4, 5), (3, 6), (2, 4)], fill=(250, 250, 246, 255))
+    d.line([(5, 1), (10, 1)], fill=(246, 196, 56, 255)); d.line([(4, 6), (11, 6)], fill=(246, 196, 56, 255))
+    d.line([(2, 15), (13, 15)], fill=(246, 196, 56, 255)); d.line([(7, 2), (7, 14)], fill=(240, 220, 150, 255))
+    return im
+
+
+def icon_sandals():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x0 in (1, 8):
+        d.rectangle([x0, 12, x0 + 6, 13], fill=(246, 196, 56, 255))
+        d.line([(x0 + 1, 11), (x0 + 5, 8)], fill=(246, 196, 56, 255)); d.line([(x0 + 1, 8), (x0 + 5, 11)], fill=(255, 236, 140, 255))
+    return im
+
+
+def wings_texture():
+    """Replaces the elytra's picture: white feathered angel wings with golden edges (64x32 elytra layout)."""
+    im = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    for x in range(22, 46):
+        for y in range(0, 22):
+            row = y // 3
+            shade = 255 - ((x + row * 2) % 5) * 5 - (6 if y % 3 == 2 else 0)
+            col = (shade, shade, min(255, shade - 4)) if y < 18 else (246, 206, 90)
+            if (x - 22) % 12 in (0, 11):
+                col = (246, 196, 56)
+            im.putpixel((x, y), col + (255,))
+    return im
+
+
+def icon_wings():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for side in (-1, 1):
+        cx = 8 + side * 1
+        pts = [(cx, 3), (cx + side * 7, 1), (cx + side * 7, 6), (cx + side * 5, 13), (cx, 9)]
+        d.polygon(pts, fill=(255, 255, 255, 255), outline=(246, 196, 56, 255))
+        for k in range(3):
+            d.line([(cx + side * 2, 5 + k * 2), (cx + side * 6, 3 + k * 3)], fill=(225, 225, 232, 255))
+    return im
+
+
 # ---------------------------------------------------------------- pictures
 def icon_sword():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -293,7 +396,16 @@ def write_bp():
             comps["minecraft:damage"] = 8
         save_json(BP, f"items/{ident}.json", {"format_version": "1.21.50", "minecraft:item": {
             "description": {"identifier": "heaven:" + ident, "menu_category": {"category": "equipment"}}, "components": comps}})
-    for ident, base in (("angel_sword", "minecraft:diamond_sword"), ("angel_bow", "minecraft:bow")):
+    groups = {"slot.armor.head": "minecraft:itemGroup.name.helmet", "slot.armor.legs": "minecraft:itemGroup.name.leggings",
+              "slot.armor.feet": "minecraft:itemGroup.name.boots"}
+    for ident, name, slot, prot in OUTFIT:
+        save_json(BP, f"items/{ident}.json", {"format_version": "1.21.50", "minecraft:item": {
+            "description": {"identifier": "heaven:" + ident, "menu_category": {"category": "equipment", "group": groups[slot]}},
+            "components": {"minecraft:icon": {"textures": {"default": ident}}, "minecraft:display_name": {"value": name},
+                           "minecraft:wearable": {"slot": slot, "protection": prot}, "minecraft:max_stack_size": 1,
+                           "minecraft:glint": ident == "halo"}}})
+    for ident, base in (("angel_sword", "minecraft:diamond_sword"), ("angel_bow", "minecraft:bow"), ("halo", "minecraft:golden_helmet"),
+                        ("angel_robe", "minecraft:leather_leggings"), ("angel_sandals", "minecraft:golden_boots")):
         save_json(BP, f"recipes/{ident}.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {
             "description": {"identifier": f"heaven:{ident}_recipe"}, "tags": ["crafting_table"],
             "ingredients": [{"item": base}, {"item": "minecraft:gold_block"}, {"item": "minecraft:feather"}],
@@ -367,8 +479,26 @@ def write_rp():
     save_png(RP, "pack_icon.png", pack_icon()); save_png(BP, "pack_icon.png", pack_icon())
     save_png(RP, "textures/items/angel_sword.png", icon_sword())
     save_png(RP, "textures/items/angel_bow.png", icon_bow())
-    save_json(RP, "textures/item_texture.json", {"resource_pack_name": "angel_guard", "texture_name": "atlas.items", "texture_data": {
-        "angel_sword": {"textures": "textures/items/angel_sword"}, "angel_bow": {"textures": "textures/items/angel_bow"}}})
+    tex = {"angel_sword": {"textures": "textures/items/angel_sword"}, "angel_bow": {"textures": "textures/items/angel_bow"}}
+    for (ident, name, slot, prot), icon, cubes in zip(OUTFIT, (icon_halo, icon_robe, icon_sandals), (HALO_CUBES, ROBE_CUBES, SANDAL_CUBES)):
+        save_png(RP, f"textures/items/{ident}.png", icon())
+        tex[ident] = {"textures": f"textures/items/{ident}"}
+        m, geo = wear_geo(f"geometry.heaven.{ident}", cubes)
+        save_json(RP, f"models/entity/{ident}.geo.json", geo)
+        save_png(RP, f"textures/models/armor/{ident}.png", m.texture())
+        layer = {"slot.armor.head": "helmet", "slot.armor.legs": "leg", "slot.armor.feet": "boot"}[slot]
+        save_json(RP, f"attachables/{ident}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+            "identifier": "heaven:" + ident,
+            "materials": {"default": "armor", "enchanted": "armor_enchanted"},
+            "textures": {"default": f"textures/models/armor/{ident}", "enchanted": "textures/misc/enchanted_item_glint"},
+            "geometry": {"default": f"geometry.heaven.{ident}"},
+            "scripts": {"parent_setup": f"variable.{layer}_layer_visible = 0.0;"},
+            "render_controllers": ["controller.render.armor"]}}})
+    save_json(RP, "textures/item_texture.json", {"resource_pack_name": "angel_guard", "texture_name": "atlas.items", "texture_data": tex})
+    # Angel Wings: the elytra, repainted as white feathered wings (in this world every elytra looks like this)
+    save_png(RP, "textures/models/armor/elytra.png", wings_texture())
+    save_png(RP, "textures/items/elytra.png", icon_wings())
+    save_png(RP, "textures/items/broken_elytra.png", icon_wings())
     save_png(RP, "textures/particle/glimmer.png", dot_texture())
     save_json(RP, "particles/glimmer.json", {"format_version": "1.10.0", "particle_effect": {
         "description": {"identifier": "heaven:glimmer",
@@ -436,6 +566,7 @@ def write_rp():
         json.dump(["en_US"], f)
     names = {"gloom_imp": "Gloom Imp", "gloom_bat": "Gloom Bat", "gloom_king": "Gloom King", "light_bolt": "Light Bolt"}
     lines = ["pack.name=Angel Guard", "item.heaven:angel_sword=Angel Sword", "item.heaven:angel_bow=Angel Bow"]
+    lines += [f"item.heaven:{i}={n}" for i, n, _, _ in OUTFIT]
     for k, v in names.items():
         lines += [f"entity.heaven:{k}.name={v}", f"item.spawn_egg.entity.heaven:{k}.name=Spawn {v}"]
     with open(os.path.join(RP, "texts", "en_US.lang"), "w") as f:
@@ -444,7 +575,7 @@ def write_rp():
 
 def preview(path):
     """A quick front-view sheet of the creatures and icons (flat orthographic, north faces)."""
-    sheet = Image.new("RGBA", (420, 200), (150, 205, 250, 255))
+    sheet = Image.new("RGBA", (540, 220), (150, 205, 250, 255))
     x = 10
     for m, tex, scale in ((imp, imp.texture(imp_paint), 6), (bat, bat.texture(bat_paint), 6)):
         cubes = [(o, s, c, f) for b in m.bones.values() for (o, s, c, f) in b]
@@ -457,8 +588,22 @@ def preview(path):
             px, py = x + int((o[0] + 12) * scale), 190 - int((o[1] + s[1]) * scale)
             sheet.alpha_composite(patch, (px, py))
         x += 150
-    sheet.alpha_composite(icon_sword().resize((64, 64), Image.NEAREST), (320, 20))
-    sheet.alpha_composite(icon_bow().resize((64, 64), Image.NEAREST), (320, 110))
+    sheet.alpha_composite(icon_sword().resize((64, 64), Image.NEAREST), (450, 20))
+    sheet.alpha_composite(icon_bow().resize((64, 64), Image.NEAREST), (450, 110))
+    # an angel wearing the outfit, front view, with the wings behind
+    sc, ox, base = 5, 345, 195
+    d = ImageDraw.Draw(sheet)
+    for side in (-1, 1):
+        d.polygon([(ox, base - 110), (ox + side * 55, base - 150), (ox + side * 60, base - 120), (ox + side * 35, base - 40),
+                   (ox + side * 8, base - 70)], fill=(250, 250, 252, 255), outline=(246, 196, 56, 255))
+    skin = (230, 190, 160, 255)
+    d.rectangle([ox - 4 * sc, base - 32 * sc, ox + 4 * sc, base - 24 * sc], fill=skin)
+    cubes = sorted(ROBE_CUBES + SANDAL_CUBES + HALO_CUBES, key=lambda c: -c[4])
+    for bone, o, sz, col, inf in cubes:
+        c = WEAR_COLORS[col] + (255,)
+        x0, x1 = ox + (o[0] - inf) * sc, ox + (o[0] + sz[0] + inf) * sc
+        y0, y1 = base - (o[1] + sz[1] + inf) * sc, base - (o[1] - inf) * sc
+        d.rectangle([x0, y0, x1, y1], fill=c, outline=(200, 200, 205, 255) if col == "white" else None)
     sheet.save(path)
 
 
