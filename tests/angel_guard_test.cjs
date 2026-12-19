@@ -135,6 +135,22 @@ for (const f of HEAVEN.flights) {
   check(pl.bars.some((b) => b.includes(`${f.rings.length - 1} of ${f.rings.length} rings`)), `${f.name}: glide through the rings, land, and hear how many you got`);
 }
 
+console.log("Real flying");
+pl.isOnGround = false; pl.isGliding = true; pl.worn.Chest = new api.ItemStack("minecraft:elytra");
+pl.view = { x: 0, y: 0.6, z: -0.8 };
+pl.knock.length = 0;
+api.run(40);
+check(pl.knock.length >= 30 && pl.knock.at(-1) > 0.3, "gliding with Angel Wings and looking up: the wings carry you up");
+pl.view = { x: 0.8, y: 0, z: 0.6 }; pl.knock.length = 0; api.run(4);
+check(pl.knock.length && Math.abs(pl.knock.at(-1) - 0.04) < 0.01, "looking level: level flight");
+pl.view = { x: 0, y: -0.9, z: -0.4 }; pl.knock.length = 0; api.run(4);
+check(pl.knock.at(-1) < -0.3, "looking down: dive");
+pl.isGliding = false; pl.knock.length = 0; api.run(10);
+check(pl.knock.length === 0, "not gliding: no push");
+pl.isGliding = true; delete pl.worn.Chest; api.run(10);
+check(pl.knock.length === 0, "no wings on: no push");
+pl.isGliding = false; pl.isOnGround = true; pl.view = { x: 0, y: 0, z: -1 };
+
 console.log("Light beams");
 const up = HEAVEN.beams[0];
 stand(up.pad);

@@ -1,7 +1,9 @@
 // Angel Guard: the Angel Sword, the Angel Bow, and the Gloom who try to invade Heaven.
 //
 //  - Every player gets the Angel Sword and Angel Bow the first time they join, and is dressed as an angel: a Halo,
-//    an Angel Robe, Golden Sandals and Angel Wings (an elytra that looks like white feathered wings; it never wears out).
+//    an Angel Robe, Golden Sandals and Angel Wings (an elytra that looks like white bird wings; it never wears out).
+//  - Angel Wings really fly: jump, then jump again in the air to open them, and they carry you wherever you look.
+//    Look up to climb, level to cruise, down to dive. Land by flying down onto the ground.
 //  - Angel Sword: a strong sword. Hold "use" for a ring of holy light that hurts and pushes back nearby Gloom.
 //  - Angel Bow: tap "use" to shoot a bolt of golden light (no arrows needed). Light only hurts the Gloom.
 //  - Invasions: every few minutes, while someone is up in Heaven, a dark portal opens nearby and a wave of
@@ -141,6 +143,40 @@ function mendWings(player) {
     if (dur && dur.damage > 0) { dur.damage = 0; eq.setEquipment("Chest", w); }
   } catch {}
 }
+
+// ---------------------------------------------------------------- real flying
+const FLY_SPEED = 0.75;          // blocks per tick when cruising (about 15 a second)
+const FLY_CLIMB = 0.55;          // fastest climb, blocks per tick
+const flySpeed = new Map();
+
+function wearingWings(p) {
+  try { return p.getComponent("minecraft:equippable").getEquipment("Chest")?.typeId === "minecraft:elytra"; } catch { return false; }
+}
+
+function flyTick(p) {
+  let gliding = false;
+  try { gliding = !!p.isGliding; } catch {}
+  if (!gliding || !wearingWings(p)) { flySpeed.delete(p.id); return; }
+  const d = norm(p.getViewDirection());
+  // ease up to full speed over about a second, so taking off feels gentle
+  const sp = Math.min(FLY_SPEED, (flySpeed.get(p.id) ?? 0.35) + 0.03);
+  flySpeed.set(p.id, sp);
+  const flatLen = Math.hypot(d.x, d.z);
+  let up = d.y * sp + 0.04;                      // a little lift so level flight stays level
+  up = Math.max(-1.2, Math.min(FLY_CLIMB, up));
+  const h = sp * Math.max(flatLen, 0.15);
+  const dx = flatLen > 0.01 ? d.x / flatLen : 0, dz = flatLen > 0.01 ? d.z / flatLen : 1;
+  try {
+    p.applyKnockback(dx, dz, h, up);
+  } catch {
+    try { p.applyKnockback({ x: dx * h, z: dz * h }, up); } catch {}
+  }
+  if (system.currentTick % 6 === 0) glimmer(p.dimension, add(p.location, { x: -d.x, y: 0.6, z: -d.z }), WHITE);
+}
+
+system.runInterval(() => {
+  for (const p of players()) flyTick(p);
+}, 1);
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) system.runTimeout(() => { dressUp(player); giveKit(player); }, 40);
@@ -516,5 +552,5 @@ system.runInterval(() => {
 }, 100);
 
 // For tests
-export const _test = { dressUp, flying, startWave, endWave, waveMobs, catchFall, lastSafe, course, giveKit, get waveNo() { return waveNo; },
+export const _test = { flyTick, dressUp, flying, startWave, endWave, waveMobs, catchFall, lastSafe, course, giveKit, get waveNo() { return waveNo; },
   get waveActive() { return waveActive; }, get nextWave() { return nextWave; }, set nextWave(v) { nextWave = v; } };

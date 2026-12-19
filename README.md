@@ -21,7 +21,7 @@ pack in a world and its resource pack turns on with it.
 | **Star Shield** | 1.5.4 | Make friends with a pop group who secretly fight Grumbles, put on concerts that shield your home, and play Episodes 1 and 2: story adventures with clues, puzzles and bosses. [Details](#star-shield) |
 | **Coaster Wand** | 1.0.0 | Builds a random roller coaster with a lift hill, drops, hills and sometimes a tunnel dive. Sit in a cart and off you go. [Details](#coaster-wand) |
 | **Dino Park** | 1.0.0 | Hatch 8 kinds of dinosaur from eggs, raise them, and ride the big ones (even fly on a pterodactyl). Now and then a T. rex stomps through. [Details](#dino-park) |
-| **Angel Guard** | 1.1.0 | Dresses you as an angel (halo, robe, golden sandals, Angel Wings), the Angel Sword and Angel Bow, and the Gloom (imps, bats and the Gloom King) who try to invade Heaven. Built into the Heaven world. [Details](#angel-guard) |
+| **Angel Guard** | 1.2.0 | Dresses you as an angel (halo, robe, golden sandals, Angel Wings), the Angel Sword and Angel Bow, and the Gloom (imps, bats and the Gloom King) who try to invade Heaven. Built into the Heaven world. [Details](#angel-guard) |
 | **Blaze World** | 1.0.0 | Blaze and Ruby, lucky blocks, puzzle gates and the troll trap for Blaze and Ruby's World. [Details](#blaze-and-rubys-world) |
 | **Toy Box** | 1.0.0 | Squishies, pop-its, fidget spinners, hula hoops, jump ropes, yo-yos, kites, balloons, bouncy balls, a foam blaster, an RC car, a skateboard, plushies and trampolines. [Details](#toy-box) |
 
@@ -442,8 +442,8 @@ pack in a world and its resource pack turns on with it.
 
 *Jeff's idea for Havana, for the Heaven world. Models, textures and pack files are made by `tools/make_angel_guard.py`; `scripts/heaven_data.js` comes from `tools/make_heaven_world.py`.*
 
-- **Angel outfit**, put on for you on first join: a golden **Halo** floating over your head, a white-and-gold **Angel Robe** (worn in the leggings slot, so the wings fit on the chest), **Golden Sandals**, and **Angel Wings** (an elytra; this pack repaints every elytra as white feathered wings, and the script mends them so they never wear out). Anything you're already wearing stays on and the angel piece goes in your bag. Halo, robe and sandals are craftable: golden helmet / leather leggings / golden boots + gold block + feather.
-- **Flying:** run or jump off something high, then press jump again in the air to spread your wings. Rockets give you a boost.
+- **Angel outfit**, put on for you on first join: a golden **Halo** floating over your head, a white-and-gold **Angel Robe** (worn in the leggings slot, so the wings fit on the chest), **Golden Sandals**, and **Angel Wings** (an elytra; this pack repaints every elytra as white bird wings with layered feathers, and the script mends them so they never wear out). Anything you're already wearing stays on and the angel piece goes in your bag. Halo, robe and sandals are craftable: golden helmet / leather leggings / golden boots + gold block + feather.
+- **Flying (real flying, since 1.2.0):** jump, then press jump again in the air to spread your wings (from the ground too). While your wings are open they carry you wherever you look: look up to climb, straight ahead to cruise, down to dive. Fly down onto the ground to land. No rockets needed (about 15 blocks a second; easing up to speed over a second).
 - **Flight School rings:** stand on a Flight School deck to start; glide through the golden rings (chime, sparkles); land on the landing spot to see how many you got ("9 of 11 rings!").
 - **Angel Sword** and **Angel Bow** given on first join (slots 1 and 2). The sword is a strong sword; hold use for a ring of holy light that hurts and pushes back nearby Gloom. The bow shoots bolts of golden light, no arrows needed; light only ever hurts the Gloom. Both craftable: diamond sword (or bow) + gold block + feather.
 - **The Gloom:** Gloom Imps (small purple imps with horns, bat wings and glowing eyes), Gloom Bats (fly and swoop), and the giant crowned **Gloom King** (boss bar). They drop gold nuggets (the King: gold, a golden apple and diamonds).
@@ -913,6 +913,7 @@ note above the hotbar instead).
 ## Changelog
 
 **Angel Guard**
+- 1.2.0: Angel Wings really fly (they push you where you look while gliding); wings repainted pure white like a bird's.
 - 1.1.0: angel outfit put on at first join (halo, robe, golden sandals, Angel Wings that never wear out; every elytra looks like angel wings); Flight School ring counting.
 - 1.0.0: first version: Angel Sword (holy light), Angel Bow (light bolts), Gloom Imps, Gloom Bats and the Gloom King, invasion waves, falling-catch, light beams and parkour checkpoints for the Heaven world.
 

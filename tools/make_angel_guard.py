@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "addons")
 BP, RP = os.path.join(ROOT, "AngelGuard_BP"), os.path.join(ROOT, "AngelGuard_RP")
-VERSION = [1, 1, 0]
+VERSION = [1, 2, 0]
 BP_UUID, BP_DATA, BP_SCRIPT = "e0981f0c-1af8-4af9-aee7-966345f16e4a", "e585c15a-ee28-4698-a7ea-ce590d9a6ee1", "04f1685a-215c-4e92-b3b0-a556619c7339"
 RP_UUID, RP_RES = "495edfad-9515-46f1-9ba2-0a4c7c730bda", "1c04adee-b31a-4051-8658-70e5b1f03eac"
 
@@ -248,16 +248,52 @@ def icon_sandals():
 
 
 def wings_texture():
-    """Replaces the elytra's picture: white feathered angel wings with golden edges (64x32 elytra layout)."""
+    """Replaces the elytra's picture with white bird wings: small round coverts near the top, then rows of longer
+    feathers, and long flight feathers along the bottom edge, all white with soft grey-blue shading (64x32 layout:
+    the two big faces of each wing are 10x20 at (24, 2) and (36, 2); the thin sides and edges get plain white)."""
     im = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    WHITE_, SOFT, LINE, TIP = (253, 253, 255), (229, 233, 245), (208, 214, 232), (196, 205, 228)
     for x in range(22, 46):
         for y in range(0, 22):
-            row = y // 3
-            shade = 255 - ((x + row * 2) % 5) * 5 - (6 if y % 3 == 2 else 0)
-            col = (shade, shade, min(255, shade - 4)) if y < 18 else (246, 206, 90)
-            if (x - 22) % 12 in (0, 11):
-                col = (246, 196, 56)
-            im.putpixel((x, y), col + (255,))
+            im.putpixel((x, y), WHITE_ + (255,))
+    for fx in (24, 36):
+        for x in range(10):
+            for y in range(20):
+                c = WHITE_
+                if y < 6:                                   # small rounded covert feathers, like scales
+                    if (y % 3 == 2 and (x + (y // 3)) % 3 != 1) or (y % 3 == 1 and (x + (y // 3)) % 3 == 0):
+                        c = SOFT
+                elif y < 11:                                # medium feathers, two wide, offset rows
+                    off = 1 if (y // 5) % 2 else 0
+                    if (x + off) % 2 == 1 and y % 5 != 0:
+                        c = SOFT
+                    if y == 10:
+                        c = LINE if (x + off) % 2 == 0 else SOFT
+                else:                                       # long flight feathers with a fine quill line
+                    if x % 2 == 1:
+                        c = SOFT
+                    if x % 2 == 0 and y < 18:
+                        c = (246, 247, 252)
+                    if y >= 18 and (x + y) % 2 == 0:
+                        c = TIP                             # soft feather tips along the trailing edge
+                im.putpixel((fx + x, 2 + y), c + (255,))
+        # the wing's outline (the elytra cuts its shape out of this picture): rounded shoulders, a gentle taper,
+        # and separate long feathers with gaps between them along the bottom
+        for x in range(10):
+            for y in range(20):
+                cut = False
+                if y == 0 and x in (0, 1, 8, 9) or y == 1 and x in (0, 9):
+                    cut = True
+                m = max(0, int((y - 11) * 0.3))
+                if x < m or x > 9 - m:
+                    cut = True
+                if y >= 17:
+                    pair = x // 2
+                    length = 20 - (pair % 2) * 2 - (1 if pair in (0, 4) else 0)
+                    if y >= length or (x % 2 == 1 and y >= 19):
+                        cut = True
+                if cut:
+                    im.putpixel((fx + x, 2 + y), (0, 0, 0, 0))
     return im
 
 
@@ -266,10 +302,10 @@ def icon_wings():
     d = ImageDraw.Draw(im)
     for side in (-1, 1):
         cx = 8 + side * 1
-        pts = [(cx, 3), (cx + side * 7, 1), (cx + side * 7, 6), (cx + side * 5, 13), (cx, 9)]
-        d.polygon(pts, fill=(255, 255, 255, 255), outline=(246, 196, 56, 255))
-        for k in range(3):
-            d.line([(cx + side * 2, 5 + k * 2), (cx + side * 6, 3 + k * 3)], fill=(225, 225, 232, 255))
+        pts = [(cx, 4), (cx + side * 4, 1), (cx + side * 7, 2), (cx + side * 7, 7), (cx + side * 6, 12), (cx + side * 3, 14), (cx, 9)]
+        d.polygon(pts, fill=(255, 255, 255, 255), outline=(205, 212, 230, 255))
+        for k in range(4):                                  # feather lines fanning out
+            d.line([(cx + side * 1, 6 + k), (cx + side * (4 + k % 2 * 2), 8 + k * 2)], fill=(222, 226, 238, 255))
     return im
 
 
